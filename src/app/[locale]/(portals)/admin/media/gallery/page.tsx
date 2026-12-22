@@ -1,11 +1,11 @@
 import { Link } from '@/i18n/routing';
-import { listGalleryPhotos } from '@/lib/media/local-gallery';
+import { listGalleryPhotosSmart } from '@/lib/media/gallery-store';
 import { GalleryManagerClient } from '@/components/media/GalleryManagerClient';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminGalleryPage() {
-  const photos = await listGalleryPhotos();
+  const photos = await listGalleryPhotosSmart();
 
   return (
     <div className="space-y-6">

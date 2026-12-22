@@ -11,6 +11,7 @@ export interface ServiceItem {
   inclusions?: string[];
   estimated_duration?: string | null;
   starting_price?: number | null;
+  thumbnail_url?: string | null;
   is_quotation_only: boolean;
   is_featured?: boolean;
 }
@@ -29,6 +30,7 @@ export interface CourseItem {
   duration_label?: string | null;
   monthly_fee?: number | null;
   full_course_fee?: number | null;
+  thumbnail_url?: string | null;
   is_featured?: boolean;
 }
 

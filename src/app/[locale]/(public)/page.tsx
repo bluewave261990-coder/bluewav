@@ -27,7 +27,12 @@ import {
   getPublishedStudioRooms,
   getPublishedTestimonials,
 } from '@/lib/cms/queries';
-import { listGalleryPhotos } from '@/lib/media/local-gallery';
+import { listGalleryPhotosSmart } from '@/lib/media/gallery-store';
+import {
+  getCourseImage,
+  getServiceImage,
+  HERO_DEFAULT_IMAGE,
+} from '@/lib/media/catalog-images';
 import { formatDateIN, formatINR } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
@@ -61,10 +66,11 @@ export default async function HomePage() {
     getPublishedEvents(),
     getPublishedTestimonials(),
     getPublishedPricingPackages(),
-    listGalleryPhotos(),
+    listGalleryPhotosSmart(),
   ]);
 
   const heroBgPhoto = galleryPhotos.find((p) => p.is_hero_bg);
+  const heroBgUrl = heroBgPhoto?.url || HERO_DEFAULT_IMAGE;
 
   const featuredProd = prodServices.filter((s) => s.is_featured).slice(0, 6);
   const featuredRec = recServices.filter((s) => s.is_featured).slice(0, 6);
@@ -88,21 +94,19 @@ export default async function HomePage() {
 
       {/* 1. CINEMATIC HERO */}
       <section className="bw-glow relative overflow-hidden border-b border-white/10 px-4 py-14 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
-        {heroBgPhoto && (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={heroBgPhoto.url}
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25"
-            />
-            <div
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bw-midnight/75 via-bw-midnight/60 to-bw-midnight"
-              aria-hidden="true"
-            />
-          </>
-        )}
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={heroBgUrl}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30"
+          />
+          <div
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bw-midnight/80 via-bw-midnight/65 to-bw-midnight"
+            aria-hidden="true"
+          />
+        </>
         <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-bw-cyan/30 bg-bw-navy/80 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-bw-cyan sm:px-4 sm:text-xs">
             <Sparkles className="h-3.5 w-3.5" />
@@ -264,65 +268,134 @@ export default async function HomePage() {
             {common('viewAll')} ({prodServices.length}) →
           </Link>
         </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {(featuredProd.length ? featuredProd : prodServices.slice(0, 6)).map((svc) => (
-            <Link key={svc.slug} href={`/music-production/${svc.slug}`} className="bw-card rounded-2xl p-6 transition">
-              <h3 className="font-display text-lg font-bold text-white">{svc.name_en}</h3>
-              <p className="mt-2 text-sm text-bw-muted">{svc.short_description_en}</p>
-              <p className="mt-4 text-xs font-semibold text-bw-cyan">
-                {svc.starting_price ? `From ${formatINR(svc.starting_price)}` : common('requestQuote')} →
-              </p>
+            <Link
+              key={svc.slug}
+              href={`/music-production/${svc.slug}`}
+              className="bw-card group flex flex-col overflow-hidden rounded-2xl transition active:scale-[0.98]"
+            >
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-bw-navy">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={getServiceImage(svc.slug, 'production', svc.thumbnail_url)}
+                  alt={svc.name_en}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bw-midnight/85 via-transparent to-transparent"
+                />
+              </div>
+              <div className="flex flex-1 flex-col p-5 sm:p-6">
+                <h3 className="font-display text-base font-bold text-white transition group-hover:text-bw-cyan sm:text-lg">
+                  {svc.name_en}
+                </h3>
+                <p className="mt-1.5 flex-1 text-xs text-bw-muted sm:mt-2 sm:text-sm">
+                  {svc.short_description_en}
+                </p>
+                <p className="mt-4 text-xs font-semibold text-bw-cyan">
+                  {svc.starting_price ? `From ${formatINR(svc.starting_price)}` : common('requestQuote')} →
+                </p>
+              </div>
             </Link>
           ))}
         </div>
       </section>
 
       {/* 5. RECORDING STUDIO SERVICES */}
-      <section className="border-y border-white/10 bg-bw-navy/30 px-4 py-20 sm:px-6 lg:px-8">
+      <section className="border-y border-white/10 bg-bw-navy/30 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4 sm:mb-10">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-bw-cyan">Division 02</p>
-              <h2 className="mt-2 font-display text-3xl font-extrabold text-white">{sec('recordingServices')}</h2>
+              <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">{sec('recordingServices')}</h2>
             </div>
             <Link href="/recording-studio" className="text-sm font-semibold text-bw-cyan hover:underline">
               {common('viewAll')} ({recServices.length}) →
             </Link>
           </div>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {(featuredRec.length ? featuredRec : recServices.slice(0, 6)).map((svc) => (
-              <div key={svc.slug} className="bw-card rounded-2xl p-6">
-                <h3 className="font-display text-lg font-bold text-white">{svc.name_en}</h3>
-                <p className="mt-2 text-sm text-bw-muted">{svc.short_description_en}</p>
-                <Link href="/book-studio" className="mt-4 inline-block text-xs font-semibold text-bw-cyan hover:underline">
-                  {nav('bookStudio')} →
-                </Link>
-              </div>
+              <Link
+                key={svc.slug}
+                href="/book-studio"
+                className="bw-card group flex flex-col overflow-hidden rounded-2xl transition active:scale-[0.98]"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-bw-navy">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={getServiceImage(svc.slug, 'recording', svc.thumbnail_url)}
+                    alt={svc.name_en}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bw-midnight/85 via-transparent to-transparent"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col p-5 sm:p-6">
+                  <h3 className="font-display text-base font-bold text-white transition group-hover:text-bw-cyan sm:text-lg">
+                    {svc.name_en}
+                  </h3>
+                  <p className="mt-1.5 flex-1 text-xs text-bw-muted sm:mt-2 sm:text-sm">
+                    {svc.short_description_en}
+                  </p>
+                  <span className="mt-4 inline-block text-xs font-semibold text-bw-cyan">
+                    {nav('bookStudio')} →
+                  </span>
+                </div>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
       {/* 6. POPULAR MUSIC COURSES */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4 sm:mb-10">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-bw-cyan">Division 03</p>
-            <h2 className="mt-2 font-display text-3xl font-extrabold text-white">{sec('popularCourses')}</h2>
+            <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">{sec('popularCourses')}</h2>
           </div>
           <Link href="/courses" className="text-sm font-semibold text-bw-cyan hover:underline">
             {common('viewAll')} ({courses.length}) →
           </Link>
         </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {(featuredCourses.length ? featuredCourses : courses.slice(0, 6)).map((c) => (
-            <Link key={c.slug} href={`/courses/${c.slug}`} className="bw-card rounded-2xl p-6 transition">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-bw-cyan">
-                {c.category_label}
-              </span>
-              <h3 className="mt-2 font-display text-lg font-bold text-white">{c.name_en}</h3>
-              <p className="mt-2 text-sm text-bw-muted">{c.short_description_en}</p>
-              <p className="mt-4 text-xs font-semibold text-bw-cyan">{common('learnMore')} →</p>
+            <Link
+              key={c.slug}
+              href={`/courses/${c.slug}`}
+              className="bw-card group flex flex-col overflow-hidden rounded-2xl transition active:scale-[0.98]"
+            >
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-bw-navy">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={getCourseImage(c.slug, c.category_type, c.thumbnail_url)}
+                  alt={c.name_en}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bw-midnight/85 via-transparent to-transparent"
+                />
+                <span className="absolute left-3 top-3 rounded-full border border-bw-cyan/35 bg-bw-midnight/80 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-bw-cyan backdrop-blur-md">
+                  {c.category_label}
+                </span>
+              </div>
+              <div className="flex flex-1 flex-col p-5 sm:p-6">
+                <h3 className="font-display text-base font-bold text-white transition group-hover:text-bw-cyan sm:text-lg">
+                  {c.name_en}
+                </h3>
+                <p className="mt-1.5 flex-1 text-xs text-bw-muted sm:mt-2 sm:text-sm">
+                  {c.short_description_en}
+                </p>
+                <p className="mt-4 text-xs font-semibold text-bw-cyan">{common('learnMore')} →</p>
+              </div>
             </Link>
           ))}
         </div>

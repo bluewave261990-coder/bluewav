@@ -1,11 +1,11 @@
 import { PageHeader } from '@/components/ui/PageHeader';
 import { PublicGalleryClient } from '@/components/media/PublicGalleryClient';
-import { listGalleryPhotos } from '@/lib/media/local-gallery';
+import { listGalleryPhotosSmart } from '@/lib/media/gallery-store';
 
 export const dynamic = 'force-dynamic';
 
 export default async function GalleryPage() {
-  const photos = await listGalleryPhotos();
+  const photos = await listGalleryPhotosSmart();
 
   return (
     <>

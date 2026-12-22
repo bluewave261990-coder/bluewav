@@ -1,23 +1,26 @@
 import { NextResponse } from 'next/server';
 import {
-  addGalleryPhoto,
   ALLOWED_IMAGE_MIMES,
   GALLERY_CATEGORIES,
-  listGalleryPhotos,
   MAX_IMAGE_BYTES,
   type GalleryCategory,
 } from '@/lib/media/local-gallery';
+import {
+  addGalleryPhotoSmart,
+  listGalleryPhotosSmart,
+} from '@/lib/media/gallery-store';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { ALLOWED_ADMIN_STAFF_ROLES, isAllowedAdminEmail } from '@/lib/auth/admin-config';
 
 export async function GET() {
-  const photos = await listGalleryPhotos();
+  const photos = await listGalleryPhotosSmart();
   return NextResponse.json({ ok: true, photos });
 }
 
 export async function POST(request: Request) {
   // When Supabase is configured in production, require authenticated admin session
   const supabase = await createSupabaseServerClient();
+  let userId: string | null = null;
   if (supabase) {
     const {
       data: { user },
@@ -28,6 +31,7 @@ export async function POST(request: Request) {
         { status: 401 }
       );
     }
+    userId = user.id;
     if (!isAllowedAdminEmail(user.email)) {
       const { data: roleRows } = await supabase
         .from('user_roles')
@@ -85,7 +89,7 @@ export async function POST(request: Request) {
     const arrayBuf = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuf);
 
-    const photo = await addGalleryPhoto({
+    const photo = await addGalleryPhotoSmart({
       buffer,
       originalName: file.name,
       mimeType: file.type as 'image/jpeg' | 'image/png' | 'image/webp',
@@ -93,6 +97,7 @@ export async function POST(request: Request) {
       category,
       caption,
       setAsHeroBg,
+      userId,
     });
 
     return NextResponse.json({ ok: true, photo }, { status: 201 });

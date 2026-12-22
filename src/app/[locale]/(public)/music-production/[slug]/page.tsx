@@ -3,6 +3,7 @@ import { ArrowLeft, CheckCircle2, Clock3, IndianRupee, Mic2, Sparkles } from 'lu
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EnquiryForm } from '@/components/forms/EnquiryForm';
 import { getPublicServiceBySlug } from '@/lib/cms/queries';
+import { getServiceImage } from '@/lib/media/catalog-images';
 import { formatINR } from '@/lib/format';
 import { Link } from '@/i18n/routing';
 
@@ -26,6 +27,24 @@ export default async function ProductionServiceDetailPage({
       />
       <section className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:gap-10 sm:px-6 sm:py-14 lg:grid-cols-3 lg:px-8">
         <div className="space-y-5 lg:col-span-2">
+          {/* Visual Service Banner */}
+          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-3xl border border-bw-cyan/20 bg-bw-navy shadow-[0_16px_48px_rgba(0,0,0,0.45)] sm:aspect-[21/9]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={getServiceImage(service.slug, 'production', service.thumbnail_url)}
+              alt={service.name_en}
+              className="h-full w-full object-cover"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bw-midnight/80 via-bw-midnight/20 to-transparent"
+            />
+            <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-bw-cyan/40 bg-bw-midnight/80 px-3 py-1 text-[11px] font-semibold text-bw-cyan backdrop-blur-md">
+              <Sparkles className="h-3.5 w-3.5" />
+              Blue Waves Production
+            </span>
+          </div>
+
           {/* Quick Highlight Cards — 2-col crisp grid on phones */}
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <div className="bw-card rounded-2xl p-4 sm:p-5">

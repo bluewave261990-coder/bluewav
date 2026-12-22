@@ -3,6 +3,7 @@ import { Link } from '@/i18n/routing';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EnquiryForm } from '@/components/forms/EnquiryForm';
 import { getPublicCourseBySlug } from '@/lib/cms/queries';
+import { getCourseImage } from '@/lib/media/catalog-images';
 import { formatINR } from '@/lib/format';
 
 export default async function CourseDetailPage({
@@ -21,9 +22,24 @@ export default async function CourseDetailPage({
         title={course.name_en}
         description={course.short_description_en}
       />
-      <section className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-3 lg:px-8">
-        <div className="space-y-6 lg:col-span-2">
-          <div className="bw-card rounded-2xl p-8 space-y-6">
+      <section className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:gap-10 sm:px-6 sm:py-14 lg:grid-cols-3 lg:px-8">
+        <div className="space-y-5 lg:col-span-2">
+          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-3xl border border-bw-cyan/20 bg-bw-navy shadow-[0_16px_48px_rgba(0,0,0,0.45)] sm:aspect-[21/9]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={getCourseImage(course.slug, course.category_type, course.thumbnail_url)}
+              alt={course.name_en}
+              className="h-full w-full object-cover"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bw-midnight/80 via-bw-midnight/20 to-transparent"
+            />
+            <span className="absolute bottom-3 left-3 rounded-full border border-bw-cyan/40 bg-bw-midnight/80 px-3 py-1 text-[11px] font-semibold text-bw-cyan backdrop-blur-md">
+              {course.category_label}
+            </span>
+          </div>
+          <div className="bw-card rounded-2xl p-5 space-y-6 sm:rounded-3xl sm:p-8">
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="rounded-xl border border-white/10 bg-bw-midnight/60 p-4">
                 <p className="text-xs text-bw-muted">Course Code</p>

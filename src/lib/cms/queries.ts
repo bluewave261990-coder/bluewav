@@ -25,7 +25,7 @@ export async function getPublicServices(group?: 'production' | 'recording'): Pro
     if (supabase) {
       let query = supabase
         .from('website_services')
-        .select('slug,name_en,name_hi,service_group,short_description_en,short_description_hi,inclusions,estimated_duration,starting_price,is_quotation_only,is_featured')
+        .select('slug,name_en,name_hi,service_group,short_description_en,short_description_hi,inclusions,estimated_duration,starting_price,thumbnail_url,is_quotation_only,is_featured')
         .eq('status', 'published')
         .eq('is_active', true)
         .order('sort_order', { ascending: true });
@@ -59,7 +59,7 @@ export async function getPublicCourses(): Promise<CourseItem[]> {
     if (supabase) {
       const { data, error } = await supabase
         .from('courses')
-        .select('slug,course_code,name_en,name_hi,short_description_en,level_options,learning_modes,duration_label,monthly_fee,full_course_fee,is_featured,course_categories(slug,name_en,category_type)')
+        .select('slug,course_code,name_en,name_hi,short_description_en,level_options,learning_modes,duration_label,monthly_fee,full_course_fee,thumbnail_url,is_featured,course_categories(slug,name_en,category_type)')
         .eq('status', 'published')
         .order('sort_order', { ascending: true });
 
@@ -82,6 +82,7 @@ export async function getPublicCourses(): Promise<CourseItem[]> {
             duration_label: row.duration_label,
             monthly_fee: row.monthly_fee,
             full_course_fee: row.full_course_fee,
+            thumbnail_url: row.thumbnail_url,
             is_featured: row.is_featured,
           };
         });

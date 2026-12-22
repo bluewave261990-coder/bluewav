@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
-import { deleteGalleryPhoto, setHeroBgPhoto } from '@/lib/media/local-gallery';
+import {
+  deleteGalleryPhotoSmart,
+  setHeroBgPhotoSmart,
+} from '@/lib/media/gallery-store';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { ALLOWED_ADMIN_STAFF_ROLES, isAllowedAdminEmail } from '@/lib/auth/admin-config';
 
@@ -34,7 +37,7 @@ export async function DELETE(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  const ok = await deleteGalleryPhoto(id);
+  const ok = await deleteGalleryPhotoSmart(id);
   if (!ok) {
     return NextResponse.json({ code: 'NOT_FOUND', message: 'Photo not found.' }, { status: 404 });
   }
@@ -50,6 +53,6 @@ export async function PATCH(
 
   const { id } = await context.params;
   const body = (await request.json().catch(() => ({}))) as { is_hero_bg?: boolean };
-  const updated = await setHeroBgPhoto(body.is_hero_bg ? id : null);
+  const updated = await setHeroBgPhotoSmart(body.is_hero_bg ? id : null);
   return NextResponse.json({ ok: true, photos: updated });
 }
