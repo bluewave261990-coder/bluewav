@@ -16,8 +16,9 @@ interface HeroBannerSliderProps {
 const AUTO_MS = 4500;
 
 /**
- * Pure, full-bleed, image-only sliding Home Banner.
- * Zero headline/description/button text over the photography.
+ * Pure, clean, image-only sliding Home Banner.
+ * Framed like a sleek flagship music app on mobile (rounded glow card)
+ * and full-bleed cinematic widescreen on desktop. Zero text over photography.
  */
 export function HeroBannerSlider({ slides }: HeroBannerSliderProps) {
   const [index, setIndex] = useState(0);
@@ -74,9 +75,9 @@ export function HeroBannerSlider({ slides }: HeroBannerSliderProps) {
       onMouseLeave={() => setPaused(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="relative w-full overflow-hidden border-b border-bw-cyan/20 bg-bw-midnight"
+      className="bg-bw-midnight px-3 pt-3 pb-1 sm:px-0 sm:pt-0 sm:pb-0"
     >
-      <div className="relative aspect-[16/9] max-h-[560px] w-full overflow-hidden sm:aspect-[21/9]">
+      <div className="relative mx-auto aspect-[16/10] max-h-[540px] w-full overflow-hidden rounded-2xl border border-bw-cyan/25 bg-bw-navy shadow-[0_14px_40px_rgba(0,0,0,0.55),0_0_32px_rgba(0,102,255,0.18)] sm:aspect-[21/9] sm:rounded-none sm:border-x-0 sm:border-t-0 sm:shadow-none">
         {slides.map((slide, i) => {
           const isActive = i === index;
           return (
@@ -99,6 +100,12 @@ export function HeroBannerSlider({ slides }: HeroBannerSliderProps) {
           );
         })}
 
+        {/* Soft bottom vignette feather so image blends effortlessly into the page */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-14 bg-gradient-to-t from-bw-midnight/85 via-bw-midnight/30 to-transparent sm:h-20"
+        />
+
         {count > 1 && (
           <>
             <button
@@ -119,7 +126,7 @@ export function HeroBannerSlider({ slides }: HeroBannerSliderProps) {
             </button>
 
             <div
-              className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/40 px-3 py-1.5 backdrop-blur-md sm:bottom-4"
+              className="absolute bottom-2.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5"
               role="tablist"
               aria-label="Banner slides"
             >
@@ -135,8 +142,8 @@ export function HeroBannerSlider({ slides }: HeroBannerSliderProps) {
                     onClick={() => goTo(i)}
                     className={`h-1.5 rounded-full transition-all duration-300 ${
                       active
-                        ? 'w-6 bg-gradient-to-r from-bw-primary to-bw-cyan'
-                        : 'w-1.5 bg-white/45 hover:bg-white/80'
+                        ? 'w-6 bg-bw-cyan shadow-[0_0_8px_rgba(0,212,255,0.9)]'
+                        : 'w-1.5 bg-white/50 hover:bg-white/85'
                     }`}
                   />
                 );
