@@ -69,13 +69,10 @@ export function GalleryManagerClient({
         return;
       }
 
-      setPhotos((prev) => [
-        data.photo,
-        ...prev.map((p) => (isHeroBg ? { ...p, is_hero_bg: false } : p)),
-      ]);
+      setPhotos((prev) => [data.photo, ...prev]);
       setStatus({
         kind: 'ok',
-        text: `Photo "${data.photo.title}" uploaded! It is now live on /gallery${isHeroBg ? ' and Homepage Hero' : ''}.`,
+        text: `Photo "${data.photo.title}" uploaded! It is now live on /gallery${isHeroBg ? ' and added to the Homepage Banner Slider' : ''}.`,
       });
       handleFileChange(null);
       setTitle('');
@@ -113,8 +110,8 @@ export function GalleryManagerClient({
       setStatus({
         kind: 'ok',
         text: nextState
-          ? `"${photo.title}" is now set as the Homepage Hero background!`
-          : 'Homepage Hero background cleared.',
+          ? `"${photo.title}" added to the Homepage Banner Slider!`
+          : `"${photo.title}" removed from the Homepage Banner Slider.`,
       });
     }
   }
@@ -200,7 +197,7 @@ export function GalleryManagerClient({
                 onChange={(e) => setIsHeroBg(e.target.checked)}
                 className="h-4 w-4 accent-bw-primary"
               />
-              <span>Use this photo as the subtle <strong>Homepage Hero background</strong></span>
+              <span>Add this photo as a slide in the <strong>Homepage Banner Slider</strong> (multiple allowed)</span>
             </label>
 
             <button
@@ -257,7 +254,7 @@ export function GalleryManagerClient({
                   />
                   {photo.is_hero_bg && (
                     <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-bw-primary px-2.5 py-1 text-[10px] font-bold text-white shadow">
-                      <Sparkles className="h-3 w-3" /> Hero Background
+                      <Sparkles className="h-3 w-3" /> Banner Slide
                     </span>
                   )}
                 </div>
@@ -273,7 +270,7 @@ export function GalleryManagerClient({
                       onClick={() => handleSetHero(photo)}
                       className="rounded-full border border-current/15 px-3 py-1 text-[11px] font-semibold hover:border-bw-primary hover:text-bw-primary transition"
                     >
-                      {photo.is_hero_bg ? 'Unset Hero' : 'Set as Hero'}
+                      {photo.is_hero_bg ? 'Remove Slide' : '+ Banner Slide'}
                     </button>
                     <button
                       type="button"

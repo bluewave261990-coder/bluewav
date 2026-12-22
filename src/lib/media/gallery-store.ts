@@ -111,22 +111,6 @@ export async function addGalleryPhotoSmart(params: {
       throw new Error(`Storage upload failed: ${uploadErr.message}`);
     }
 
-    if (params.setAsHeroBg) {
-      const existing = await listGalleryPhotosSmart();
-      for (const item of existing.filter((p) => p.is_hero_bg)) {
-        await supabase
-          .from('media_assets')
-          .update({
-            alt_text_hi: JSON.stringify({
-              category: item.category,
-              caption: item.caption || '',
-              is_hero_bg: false,
-            }),
-          })
-          .eq('id', item.id);
-      }
-    }
-
     const metaJson = JSON.stringify({
       category: params.category,
       caption: params.caption?.trim() || '',
@@ -194,27 +178,33 @@ export async function deleteGalleryPhotoSmart(id: string): Promise<boolean> {
   return deleteLocalPhoto(id);
 }
 
-export async function setHeroBgPhotoSmart(id: string | null): Promise<GalleryPhotoRecord[]> {
+export async function toggleHeroSlideSmart(
+  id: string,
+  enabled: boolean
+): Promise<GalleryPhotoRecord[]> {
   const supabase = await createSupabaseServerClient();
   if (supabase) {
     const current = await listGalleryPhotosSmart();
-    for (const item of current) {
-      const nextHero = id !== null && item.id === id;
-      if (Boolean(item.is_hero_bg) !== nextHero) {
-        await supabase
-          .from('media_assets')
-          .update({
-            alt_text_hi: JSON.stringify({
-              category: item.category,
-              caption: item.caption || '',
-              is_hero_bg: nextHero,
-            }),
-          })
-          .eq('id', item.id);
-      }
+    const target = current.find((item) => item.id === id);
+    if (target) {
+      await supabase
+        .from('media_assets')
+        .update({
+          alt_text_hi: JSON.stringify({
+            category: target.category,
+            caption: target.caption || '',
+            is_hero_bg: enabled,
+          }),
+        })
+        .eq('id', target.id);
     }
     return listGalleryPhotosSmart();
   }
 
-  return setLocalHeroBg(id);
+  return setLocalHeroBg(enabled ? id : null);
+}
+
+export async function setHeroBgPhotoSmart(id: string | null): Promise<GalleryPhotoRecord[]> {
+  if (!id) return listGalleryPhotosSmart();
+  return toggleHeroSlideSmart(id, true);
 }

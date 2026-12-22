@@ -8,11 +8,10 @@ import {
   Mic2,
   Music,
   Sliders,
-  Sparkles,
   CalendarDays,
   CheckCircle2,
 } from 'lucide-react';
-import { HeroWaveform } from '@/components/media/HeroWaveform';
+import { HeroBannerSlider, type HeroSlide } from '@/components/media/HeroBannerSlider';
 import { EnquiryForm } from '@/components/forms/EnquiryForm';
 import { PortfolioPlayerClient } from '@/components/media/PortfolioPlayerClient';
 import { EmptyCmsState } from '@/components/ui/EmptyCmsState';
@@ -69,8 +68,58 @@ export default async function HomePage() {
     listGalleryPhotosSmart(),
   ]);
 
-  const heroBgPhoto = galleryPhotos.find((p) => p.is_hero_bg);
-  const heroBgUrl = heroBgPhoto?.url || HERO_DEFAULT_IMAGE;
+  const heroBgPhotos = galleryPhotos.filter((p) => p.is_hero_bg);
+  const defaultSlides: HeroSlide[] = [
+    {
+      id: 'default-1',
+      imageUrl: HERO_DEFAULT_IMAGE,
+      eyebrow: hero('eyebrow'),
+      title: hero('title'),
+      subtitle: hero('subtitle'),
+      description: hero('description'),
+    },
+    {
+      id: 'default-2',
+      imageUrl: '/images/catalog/prod-mixing-mastering.jpg',
+      eyebrow: 'Music Production · 21 Services',
+      title: 'MIX. MASTER. RELEASE.',
+      subtitle: 'Studio-Grade Composition, Arrangement & Mastering',
+      description:
+        'From original songs, devotional bhajans, and commercial jingles to film scoring and release-ready masters.',
+    },
+    {
+      id: 'default-3',
+      imageUrl: '/images/catalog/rec-vocal-booth.jpg',
+      eyebrow: 'Recording Studio · Multi-Room',
+      title: 'RECORD LIKE A PRO.',
+      subtitle: 'Vocal, Podcast, Dubbing & Live Band Recording',
+      description:
+        'Acoustically treated vocal booths and live tracking rooms designed for crisp, broadcast-ready audio.',
+    },
+    {
+      id: 'default-4',
+      imageUrl: '/images/catalog/course-vocals.jpg',
+      eyebrow: 'Music Academy · 25 Courses',
+      title: 'LEARN. PRACTICE. PERFORM.',
+      subtitle: 'Vocals, Instruments & 6 DAW Software Programs',
+      description:
+        'Online, offline & hybrid training across Hindustani classical, Bollywood singing, guitar, piano, drums, tabla & DAWs.',
+    },
+  ];
+  const heroSlides: HeroSlide[] =
+    heroBgPhotos.length > 0
+      ? [
+          ...heroBgPhotos.map((p, idx) => ({
+            id: p.id,
+            imageUrl: p.url,
+            eyebrow: p.category || hero('eyebrow'),
+            title: idx === 0 ? hero('title') : p.title.toUpperCase(),
+            subtitle: p.caption || hero('subtitle'),
+            description: hero('description'),
+          })),
+          ...defaultSlides.slice(0, Math.max(0, 3 - heroBgPhotos.length)),
+        ]
+      : defaultSlides;
 
   const featuredProd = prodServices.filter((s) => s.is_featured).slice(0, 6);
   const featuredRec = recServices.filter((s) => s.is_featured).slice(0, 6);
@@ -92,88 +141,33 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* 1. CINEMATIC HERO */}
-      <section className="bw-glow relative overflow-hidden border-b border-white/10 px-4 py-14 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
-        <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={heroBgUrl}
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30"
-          />
-          <div
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bw-midnight/80 via-bw-midnight/65 to-bw-midnight"
-            aria-hidden="true"
-          />
-        </>
-        <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-bw-cyan/30 bg-bw-navy/80 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-bw-cyan sm:px-4 sm:text-xs">
-            <Sparkles className="h-3.5 w-3.5" />
-            {hero('eyebrow')}
-          </span>
+      {/* 1. VIVID SLIDING HOME BANNER */}
+      <HeroBannerSlider
+        slides={heroSlides}
+        bookStudioLabel={nav('bookStudio')}
+        joinAcademyLabel={nav('joinAcademy')}
+        bookDemoLabel={nav('bookDemo')}
+        listenWorkLabel={nav('listenWork')}
+      />
 
-          <h1 className="mt-5 font-poster text-[3.1rem] leading-[0.94] tracking-wide text-white sm:mt-7 sm:text-7xl lg:text-8xl">
-            {hero('title')}
-          </h1>
-
-          <p className="mt-4 font-display text-base font-semibold text-bw-cyan sm:mt-5 sm:text-2xl">
-            {hero('subtitle')}
-          </p>
-
-          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-bw-muted sm:mt-5 sm:text-base">
-            {hero('description')}
-          </p>
-
-          <div className="mt-7 grid w-full max-w-md grid-cols-2 gap-2.5 sm:mt-9 sm:flex sm:w-auto sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center sm:gap-4">
-            <Link
-              href="/book-studio"
-              className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-bw-primary to-[#0099ff] px-4 py-3 text-xs font-bold text-white shadow-[0_0_28px_rgba(0,102,255,0.45)] transition hover:bg-bw-cyan hover:text-bw-midnight active:scale-[0.97] sm:px-6 sm:text-sm"
-            >
-              {nav('bookStudio')}
-            </Link>
-            <Link
-              href="/admission"
-              className="inline-flex items-center justify-center rounded-full border border-bw-cyan/50 bg-bw-navy/80 px-4 py-3 text-xs font-bold text-white transition hover:bg-bw-cyan hover:text-bw-midnight active:scale-[0.97] sm:px-6 sm:text-sm"
-            >
-              {nav('joinAcademy')}
-            </Link>
-            <Link
-              href="/book-demo"
-              className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/[0.03] px-4 py-2.5 text-xs font-semibold text-white transition hover:border-bw-cyan hover:text-bw-cyan active:scale-[0.97] sm:px-6 sm:py-3 sm:text-sm"
-            >
-              {nav('bookDemo')}
-            </Link>
-            <Link
-              href="/player"
-              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-bw-cyan/25 bg-bw-cyan/10 px-4 py-2.5 text-xs font-semibold text-bw-cyan transition hover:bg-bw-cyan/20 hover:text-white active:scale-[0.97] sm:border-transparent sm:bg-transparent sm:px-5 sm:py-3 sm:text-sm"
-            >
-              <Music className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              {nav('listenWork')}
-            </Link>
-          </div>
-
-          <div className="mt-9 flex w-full justify-center sm:mt-12">
-            <HeroWaveform />
-          </div>
-        </div>
-      </section>
-
-      {/* 2. THREE BUSINESS DIVISIONS */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+      {/* 2. THREE BUSINESS DIVISIONS — CREATIVE VISUAL CARDS */}
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
         <div className="mb-8 text-center sm:mb-12">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-bw-cyan sm:text-xs">
+          <span className="inline-flex items-center rounded-full border border-bw-cyan/30 bg-bw-navy/80 px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-bw-cyan sm:text-xs">
             Create · Record · Learn · Inspire
-          </p>
-          <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-4xl">
+          </span>
+          <h2 className="mt-3 font-display text-2xl font-extrabold text-white sm:text-4xl">
             {sec('divisions')}
           </h2>
         </div>
 
-        <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
+        <div className="grid gap-5 sm:gap-6 lg:grid-cols-3">
           {[
             {
               icon: Disc3,
+              tag: '01 · Production',
+              pill: '21 Services',
+              image: '/images/catalog/prod-composition.jpg',
               title: 'Blue Waves Music Production',
               desc: 'Original songs, composition, arrangement, scoring, mixing, mastering, devotional music, jingles, and album production.',
               href: '/music-production',
@@ -181,6 +175,9 @@ export default async function HomePage() {
             },
             {
               icon: Mic2,
+              tag: '02 · Studio',
+              pill: '11 Services',
+              image: '/images/catalog/rec-vocal-booth.jpg',
               title: 'Blue Waves Recording Studio',
               desc: 'Multi-room vocal, instrument, multitrack, voice-over, dubbing, podcast, audiobook, and live band recording.',
               href: '/recording-studio',
@@ -188,29 +185,54 @@ export default async function HomePage() {
             },
             {
               icon: GraduationCap,
+              tag: '03 · Academy',
+              pill: '25 Programs',
+              image: '/images/catalog/course-keys-piano.jpg',
               title: 'Blue Waves Music Academy',
               desc: 'Structured vocal, Indian & Western instruments, music theory, sound engineering, DJing, and 6 DAW software courses.',
               href: '/courses',
               cta: 'Explore 25 Programs',
             },
-          ].map(({ icon: Icon, title, desc, href, cta }) => (
+          ].map(({ icon: Icon, tag, pill, image, title, desc, href, cta }) => (
             <Link
               key={href}
               href={href}
-              className="bw-card group flex flex-col rounded-2xl p-5 transition active:scale-[0.98] sm:rounded-3xl sm:p-8"
+              className="bw-card group flex flex-col overflow-hidden rounded-3xl border border-bw-cyan/20 transition hover:border-bw-cyan/50 active:scale-[0.98]"
             >
-              <div className="flex items-center gap-3.5 sm:block">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-bw-primary/30 to-bw-cyan/15 text-bw-cyan shadow-[0_0_16px_rgba(0,180,255,0.2)] sm:h-12 sm:w-12">
-                  <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
-                </div>
-                <h3 className="font-display text-lg font-bold text-white transition group-hover:text-bw-cyan sm:mt-6 sm:text-xl">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-bw-navy">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={image}
+                  alt={title}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bw-midnight via-bw-midnight/30 to-transparent"
+                />
+                <span className="absolute left-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full border border-bw-cyan/40 bg-bw-midnight/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-bw-cyan backdrop-blur-md">
+                  <Icon className="h-3 w-3" />
+                  {tag}
+                </span>
+                <span className="absolute right-3.5 top-3.5 rounded-full border border-white/20 bg-bw-midnight/75 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md">
+                  {pill}
+                </span>
+                <h3 className="absolute bottom-3.5 left-4 right-4 font-display text-lg font-extrabold leading-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] transition group-hover:text-bw-cyan sm:text-xl">
                   {title}
                 </h3>
               </div>
-              <p className="mt-3 flex-1 text-xs leading-relaxed text-bw-muted sm:text-sm">{desc}</p>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-bw-cyan sm:mt-6 sm:text-sm">
-                {cta} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-              </span>
+              <div className="flex flex-1 flex-col p-5 pt-4 sm:p-6 sm:pt-4">
+                <p className="flex-1 text-xs leading-relaxed text-bw-muted sm:text-sm">{desc}</p>
+                <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3.5">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-bw-cyan sm:text-sm">
+                    {cta}
+                  </span>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-bw-primary/20 text-bw-cyan transition group-hover:bg-bw-cyan group-hover:text-bw-midnight">
+                    <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                  </span>
+                </div>
+              </div>
             </Link>
           ))}
         </div>

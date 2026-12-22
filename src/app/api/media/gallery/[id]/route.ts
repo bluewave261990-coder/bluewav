@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import {
   deleteGalleryPhotoSmart,
-  setHeroBgPhotoSmart,
+  toggleHeroSlideSmart,
 } from '@/lib/media/gallery-store';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { ALLOWED_ADMIN_STAFF_ROLES, isAllowedAdminEmail } from '@/lib/auth/admin-config';
@@ -53,6 +53,6 @@ export async function PATCH(
 
   const { id } = await context.params;
   const body = (await request.json().catch(() => ({}))) as { is_hero_bg?: boolean };
-  const updated = await setHeroBgPhotoSmart(body.is_hero_bg ? id : null);
+  const updated = await toggleHeroSlideSmart(id, Boolean(body.is_hero_bg));
   return NextResponse.json({ ok: true, photos: updated });
 }
