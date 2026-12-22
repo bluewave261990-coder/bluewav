@@ -13,12 +13,12 @@ interface HeroBannerSliderProps {
   slides: HeroSlide[];
 }
 
-const AUTO_MS = 4500;
+const AUTO_MS = 4800;
 
 /**
  * Pure, clean, image-only sliding Home Banner.
- * Framed like a sleek flagship music app on mobile (rounded glow card)
- * and full-bleed cinematic widescreen on desktop. Zero text over photography.
+ * Framing preserves glowing ceiling LEDs and instruments on desktop & mobile.
+ * Zero text, headings, or buttons overlaid on the photography.
  */
 export function HeroBannerSlider({ slides }: HeroBannerSliderProps) {
   const [index, setIndex] = useState(0);
@@ -75,9 +75,9 @@ export function HeroBannerSlider({ slides }: HeroBannerSliderProps) {
       onMouseLeave={() => setPaused(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="bg-bw-midnight px-3 pt-3 pb-1 sm:px-0 sm:pt-0 sm:pb-0"
+      className="bg-bw-midnight px-3 pt-3 sm:px-6 sm:pt-5 lg:px-8 lg:pt-6"
     >
-      <div className="relative mx-auto aspect-[16/10] max-h-[540px] w-full overflow-hidden rounded-2xl border border-bw-cyan/25 bg-bw-navy shadow-[0_14px_40px_rgba(0,0,0,0.55),0_0_32px_rgba(0,102,255,0.18)] sm:aspect-[21/9] sm:rounded-none sm:border-x-0 sm:border-t-0 sm:shadow-none">
+      <div className="relative mx-auto aspect-[16/10] w-full max-w-7xl overflow-hidden rounded-2xl border border-bw-cyan/25 bg-bw-navy shadow-[0_20px_60px_rgba(0,0,0,0.6),0_0_48px_rgba(0,102,255,0.16)] sm:aspect-[16/7] sm:rounded-3xl lg:h-[520px] lg:aspect-auto">
         {slides.map((slide, i) => {
           const isActive = i === index;
           return (
@@ -92,7 +92,7 @@ export function HeroBannerSlider({ slides }: HeroBannerSliderProps) {
               <img
                 src={slide.imageUrl}
                 alt={slide.alt}
-                className={`h-full w-full object-cover transition-transform duration-[4800ms] ease-out ${
+                className={`h-full w-full object-cover object-[50%_28%] transition-transform duration-[5000ms] ease-out ${
                   isActive ? 'scale-[1.03]' : 'scale-100'
                 }`}
               />
@@ -100,10 +100,14 @@ export function HeroBannerSlider({ slides }: HeroBannerSliderProps) {
           );
         })}
 
-        {/* Soft bottom vignette feather so image blends effortlessly into the page */}
+        {/* Subtle cinematic top & bottom edge feather */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-14 bg-gradient-to-t from-bw-midnight/85 via-bw-midnight/30 to-transparent sm:h-20"
+          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-16 bg-gradient-to-b from-bw-midnight/35 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-20 bg-gradient-to-t from-bw-midnight/85 via-bw-midnight/25 to-transparent"
         />
 
         {count > 1 && (
@@ -112,7 +116,7 @@ export function HeroBannerSlider({ slides }: HeroBannerSliderProps) {
               type="button"
               onClick={prevSlide}
               aria-label="Previous banner image"
-              className="hidden sm:flex absolute left-4 top-1/2 z-20 -translate-y-1/2 h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-md transition hover:border-bw-cyan hover:text-bw-cyan"
+              className="hidden sm:flex absolute left-4 top-1/2 z-20 -translate-y-1/2 h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-bw-midnight/55 text-white backdrop-blur-md transition hover:border-bw-cyan hover:bg-bw-midnight/80 hover:text-bw-cyan"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -120,13 +124,13 @@ export function HeroBannerSlider({ slides }: HeroBannerSliderProps) {
               type="button"
               onClick={nextSlide}
               aria-label="Next banner image"
-              className="hidden sm:flex absolute right-4 top-1/2 z-20 -translate-y-1/2 h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-md transition hover:border-bw-cyan hover:text-bw-cyan"
+              className="hidden sm:flex absolute right-4 top-1/2 z-20 -translate-y-1/2 h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-bw-midnight/55 text-white backdrop-blur-md transition hover:border-bw-cyan hover:bg-bw-midnight/80 hover:text-bw-cyan"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
 
             <div
-              className="absolute bottom-2.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5"
+              className="absolute bottom-3.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2"
               role="tablist"
               aria-label="Banner slides"
             >
@@ -142,8 +146,8 @@ export function HeroBannerSlider({ slides }: HeroBannerSliderProps) {
                     onClick={() => goTo(i)}
                     className={`h-1.5 rounded-full transition-all duration-300 ${
                       active
-                        ? 'w-6 bg-bw-cyan shadow-[0_0_8px_rgba(0,212,255,0.9)]'
-                        : 'w-1.5 bg-white/50 hover:bg-white/85'
+                        ? 'w-7 bg-bw-cyan shadow-[0_0_10px_rgba(0,212,255,0.95)]'
+                        : 'w-1.5 bg-white/55 hover:bg-white'
                     }`}
                   />
                 );

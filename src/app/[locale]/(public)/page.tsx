@@ -118,50 +118,60 @@ export default async function HomePage() {
       {/* 1. PURE IMAGE-ONLY SLIDING HOME BANNER (zero text over photos) */}
       <HeroBannerSlider slides={heroSlides} />
 
-      {/* Sleek Balanced Brand Strip + Quick-Action App Tiles */}
-      <section className="relative overflow-hidden border-b border-white/10 bg-gradient-to-b from-bw-midnight via-bw-navy/45 to-bw-midnight px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-center md:flex-row md:gap-8 md:text-left">
-          <div className="max-w-xl">
-            <h1 className="font-poster text-[1.95rem] leading-[1.02] tracking-wider text-white sm:text-4xl lg:text-[2.75rem]">
-              YOUR MUSIC. YOUR DREAM.{' '}
-              <span className="block bg-gradient-to-r from-[#38a3ff] to-bw-cyan bg-clip-text text-transparent sm:inline">
-                YOUR WAVES.
-              </span>
-            </h1>
-            <p className="mt-1.5 text-[11px] font-medium tracking-wide text-bw-muted sm:text-sm">
-              Production · Recording Studio · Academy · Live Events
-            </p>
-          </div>
+      {/* Luxury Centered Brand Strip + Quick-Action Bar */}
+      <section className="bw-glow border-b border-white/10 px-4 py-7 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+        <div className="mx-auto flex max-w-6xl flex-col items-center text-center">
+          <h1 className="font-poster text-[2.1rem] leading-[1.02] tracking-[0.06em] text-white sm:text-5xl lg:text-6xl">
+            <span>YOUR MUSIC. YOUR DREAM.</span>{' '}
+            <span className="inline-block whitespace-nowrap bg-gradient-to-r from-[#38a3ff] to-bw-cyan bg-clip-text text-transparent">
+              YOUR WAVES.
+            </span>
+          </h1>
+          <p className="mt-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-bw-muted sm:mt-3 sm:text-xs">
+            Production · Recording Studio · Music Academy · Live Events
+          </p>
 
-          {/* 4 Sleek Icon Quick-Action Tiles on Mobile, Clean Pills on Desktop */}
-          <div className="grid w-full max-w-md grid-cols-4 gap-2 md:flex md:w-auto md:max-w-none md:items-center md:gap-2.5">
+          {/* 4 Icon Tiles on Mobile, Generous Luxury Pills on Desktop */}
+          <div className="mt-5 grid w-full max-w-md grid-cols-4 gap-2 sm:mt-7 sm:flex sm:w-auto sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center sm:gap-3.5">
             <Link
               href="/book-studio"
-              className="flex flex-col items-center justify-center gap-1 rounded-2xl bg-gradient-to-br from-bw-primary to-[#0099ff] px-2 py-2.5 text-center text-white shadow-[0_6px_22px_rgba(0,102,255,0.45)] transition active:scale-95 md:flex-row md:gap-1.5 md:rounded-full md:px-5 md:py-2.5"
+              className="flex flex-col items-center justify-center gap-1 rounded-2xl bg-gradient-to-r from-bw-primary to-[#0099ff] px-2 py-2.5 text-white shadow-[0_6px_26px_rgba(0,102,255,0.45)] transition hover:brightness-110 active:scale-95 sm:flex-row sm:gap-2 sm:rounded-full sm:px-6 sm:py-3"
             >
               <Mic2 className="h-4 w-4 shrink-0" />
-              <span className="text-[10px] font-bold leading-none md:text-xs">Studio</span>
+              <span className="text-[10px] font-bold leading-none sm:text-sm">
+                <span className="sm:hidden">Studio</span>
+                <span className="hidden sm:inline">Book Studio</span>
+              </span>
             </Link>
             <Link
               href="/admission"
-              className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-bw-cyan/40 bg-bw-navy/85 px-2 py-2.5 text-center text-white transition hover:border-bw-cyan hover:text-bw-cyan active:scale-95 md:flex-row md:gap-1.5 md:rounded-full md:px-5 md:py-2.5"
+              className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-bw-cyan/45 bg-bw-navy/85 px-2 py-2.5 text-white transition hover:border-bw-cyan hover:bg-bw-cyan/15 active:scale-95 sm:flex-row sm:gap-2 sm:rounded-full sm:px-6 sm:py-3"
             >
               <GraduationCap className="h-4 w-4 shrink-0 text-bw-cyan" />
-              <span className="text-[10px] font-bold leading-none md:text-xs">Classes</span>
+              <span className="text-[10px] font-bold leading-none sm:text-sm">
+                <span className="sm:hidden">Classes</span>
+                <span className="hidden sm:inline">Join Music Classes</span>
+              </span>
             </Link>
             <Link
               href="/events"
-              className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-white/15 bg-white/[0.04] px-2 py-2.5 text-center text-white transition hover:border-bw-cyan/50 hover:text-bw-cyan active:scale-95 md:flex-row md:gap-1.5 md:rounded-full md:px-5 md:py-2.5"
+              className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-white/20 bg-white/[0.04] px-2 py-2.5 text-white transition hover:border-bw-cyan/50 hover:text-bw-cyan active:scale-95 sm:flex-row sm:gap-2 sm:rounded-full sm:px-6 sm:py-3"
             >
               <CalendarDays className="h-4 w-4 shrink-0 text-bw-cyan" />
-              <span className="text-[10px] font-bold leading-none md:text-xs">Events</span>
+              <span className="text-[10px] font-bold leading-none sm:text-sm">
+                <span className="sm:hidden">Events</span>
+                <span className="hidden sm:inline">Live Events</span>
+              </span>
             </Link>
             <Link
               href="/videos"
-              className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-bw-cyan/30 bg-bw-cyan/10 px-2 py-2.5 text-center text-bw-cyan transition hover:bg-bw-cyan/20 hover:text-white active:scale-95 md:flex-row md:gap-1.5 md:rounded-full md:px-5 md:py-2.5"
+              className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-bw-cyan/30 bg-bw-cyan/10 px-2 py-2.5 text-bw-cyan transition hover:bg-bw-cyan/20 hover:text-white active:scale-95 sm:flex-row sm:gap-2 sm:rounded-full sm:px-6 sm:py-3"
             >
               <PlayCircle className="h-4 w-4 shrink-0" />
-              <span className="text-[10px] font-bold leading-none md:text-xs">Videos</span>
+              <span className="text-[10px] font-bold leading-none sm:text-sm">
+                <span className="sm:hidden">Videos</span>
+                <span className="hidden sm:inline">Watch Videos</span>
+              </span>
             </Link>
           </div>
         </div>
