@@ -12,11 +12,11 @@ export default async function AdmissionPage({
   return (
     <>
       <PageHeader
-        eyebrow="Music Academy Admissions · Module 05"
-        title="Online Student Admission"
-        description="Complete Sections A through G below. Save your draft anytime to resume later securely. Applications are reviewed by our team before approval and Student ID issuance."
+        eyebrow="Music Academy Admissions"
+        title="Quick Online Admission"
+        description="Simple 3-step form — takes under 1 minute! Choose your course, timing, and confirm. Our team will contact you to finalize batch & fees."
       />
-      <section className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <AdmissionWizard
           courses={courses}
           initialEnquiryId={sp.enquiry_id}

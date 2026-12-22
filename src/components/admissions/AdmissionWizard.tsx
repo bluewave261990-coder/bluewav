@@ -3,11 +3,15 @@
 import { useMemo, useState } from 'react';
 import {
   AlertCircle,
+  ArrowLeft,
+  ArrowRight,
   CheckCircle2,
+  ChevronDown,
   FileUp,
   Printer,
   Save,
   ShieldCheck,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import type { CourseItem } from '@/lib/cms/catalog';
@@ -23,13 +27,26 @@ interface DocMeta {
 }
 
 const STEPS = [
-  { id: 0, code: 'A', label: 'Personal' },
-  { id: 1, code: 'B', label: 'Guardian' },
-  { id: 2, code: 'C', label: 'Education' },
-  { id: 3, code: 'D', label: 'Courses' },
-  { id: 4, code: 'E', label: 'Documents' },
-  { id: 5, code: 'F', label: 'Fees' },
-  { id: 6, code: 'G', label: 'Declaration' },
+  { id: 0, num: '1', label: 'Student' },
+  { id: 1, num: '2', label: 'Course' },
+  { id: 2, num: '3', label: 'Confirm' },
+] as const;
+
+const CLASS_OPTIONS = [
+  'Class 1–3',
+  'Class 4–5',
+  'Class 6–8',
+  'Class 9–10',
+  'Class 11–12',
+  'College / Senior',
+  'Working / Adult',
+] as const;
+
+const TIMING_OPTIONS = [
+  'Morning (8–11 AM)',
+  'Afternoon (12–4 PM)',
+  'Evening (4–8 PM)',
+  'Weekend Batch',
 ] as const;
 
 export function AdmissionWizard({
@@ -46,61 +63,37 @@ export function AdmissionWizard({
   initialEmail?: string;
 }) {
   const [step, setStep] = useState(0);
+  const [showOptional, setShowOptional] = useState(false);
   const [applicationId, setApplicationId] = useState<string | undefined>();
-  const [applicationRef, setApplicationRef] = useState<string | undefined>();
   const [resumeToken, setResumeToken] = useState<string | undefined>();
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [duplicateFlagged, setDuplicateFlagged] = useState(false);
 
-  // Section A
+  // Step 1 — Student & Parent (shown only if age < 18)
   const [fullName, setFullName] = useState(initialName || '');
   const [dob, setDob] = useState('');
-  const [gender, setGender] = useState('');
+  const [studentClass, setStudentClass] = useState('');
   const [mobile, setMobile] = useState(initialPhone || '');
-  const [altMobile, setAltMobile] = useState('');
   const [email, setEmail] = useState(initialEmail || '');
-  const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
-  const [stateName, setStateName] = useState('');
-  const [pinCode, setPinCode] = useState('');
-  const [country, setCountry] = useState('India');
-
-  // Section B
   const [guardianName, setGuardianName] = useState('');
-  const [guardianRel, setGuardianRel] = useState('');
+  const [guardianRel, setGuardianRel] = useState('Father');
   const [guardianMobile, setGuardianMobile] = useState('');
-  const [guardianAlt, setGuardianAlt] = useState('');
-  const [guardianEmail, setGuardianEmail] = useState('');
-  const [emergencyContact, setEmergencyContact] = useState('');
 
-  // Section C
-  const [school, setSchool] = useState('');
-  const [qualification, setQualification] = useState('');
-  const [occupation, setOccupation] = useState('');
-  const [prevTraining, setPrevTraining] = useState('');
-  const [prevExp, setPrevExp] = useState('');
-  const [instruments, setInstruments] = useState('');
-  const [objectives, setObjectives] = useState('');
-
-  // Section D
+  // Step 2 — Course & Timing (+ collapsible optional extras)
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>([]);
   const [courseLevel, setCourseLevel] = useState<'beginner' | 'intermediate' | 'advanced'>('beginner');
-  const [courseDuration, setCourseDuration] = useState('');
   const [learningMode, setLearningMode] = useState<'online' | 'offline' | 'hybrid'>('offline');
   const [classFormat, setClassFormat] = useState<'group' | 'personal'>('group');
-  const [preferredFaculty, setPreferredFaculty] = useState('');
-  const [preferredBatch, setPreferredBatch] = useState('');
-  const [preferredDays, setPreferredDays] = useState('');
   const [preferredTiming, setPreferredTiming] = useState('');
-  const [joiningDate, setJoiningDate] = useState('');
-
-  // Section E
+  const [school, setSchool] = useState('');
+  const [prevTraining, setPrevTraining] = useState('');
   const [documents, setDocuments] = useState<DocMeta[]>([]);
   const [docTypeSelect, setDocTypeSelect] = useState<DocMeta['document_type']>('student_photo');
 
-  // Section F
+  // Step 3 — Fees Preference & Simple Confirmation
   const [installmentPref, setInstallmentPref] = useState<'full' | 'quarterly' | 'monthly' | 'custom'>('monthly');
-  const [paymentPref, setPaymentPref] = useState<'online' | 'upi' | 'cash' | 'card' | 'bank_transfer' | 'cheque'>('online');
+  const [paymentPref, setPaymentPref] = useState<'online' | 'upi' | 'cash' | 'card' | 'bank_transfer' | 'cheque'>('upi');
   const [scholarshipRequest, setScholarshipRequest] = useState(false);
   const [serverFees, setServerFees] = useState<{
     course_fee_amount: number;
@@ -109,7 +102,6 @@ export function AdmissionWizard({
     remaining_balance_amount: number;
   } | null>(null);
 
-  // Section G
   const [cAccuracy, setCAccuracy] = useState(false);
   const [cRules, setCRules] = useState(false);
   const [cPrivacy, setCPrivacy] = useState(false);
@@ -144,11 +136,11 @@ export function AdmissionWizard({
     if (!file) return;
     setError('');
     if (!(ALLOWED_DOC_MIME_TYPES as readonly string[]).includes(file.type)) {
-      setError('Unsupported file type. Only JPG, PNG, WebP, and PDF are allowed (SVG/executables blocked).');
+      setError('Only JPG, PNG, WebP, or PDF files are allowed.');
       return;
     }
     if (file.size > MAX_DOC_FILE_BYTES) {
-      setError('File exceeds 10 MB limit. Please compress and try again.');
+      setError('File must be 10 MB or smaller.');
       return;
     }
     setDocuments((prev) => [
@@ -168,38 +160,38 @@ export function AdmissionWizard({
     enquiry_id: initialEnquiryId || null,
     full_name: fullName,
     date_of_birth: dob,
-    gender: gender || '',
+    gender: '',
     mobile_number: mobile,
-    alternate_mobile: altMobile,
+    alternate_mobile: '',
     email,
-    address_line: address,
+    address_line: '',
     city,
-    state: stateName,
-    pin_code: pinCode,
-    country,
-    guardian_name: guardianName,
-    guardian_relationship: guardianRel,
-    guardian_mobile: guardianMobile,
-    guardian_alternate_mobile: guardianAlt,
-    guardian_email: guardianEmail,
-    emergency_contact: emergencyContact,
+    state: '',
+    pin_code: '',
+    country: 'India',
+    guardian_name: isMinor ? guardianName : '',
+    guardian_relationship: isMinor ? guardianRel : '',
+    guardian_mobile: isMinor ? guardianMobile : '',
+    guardian_alternate_mobile: '',
+    guardian_email: '',
+    emergency_contact: '',
     school_or_college: school,
-    qualification,
-    occupation,
+    qualification: studentClass,
+    occupation: '',
     previous_training: prevTraining,
-    previous_experience: prevExp,
-    existing_instruments: instruments,
-    learning_objectives: objectives,
+    previous_experience: '',
+    existing_instruments: '',
+    learning_objectives: '',
     selected_courses: selectedCourseObjects,
     course_level: courseLevel,
-    course_duration: courseDuration,
+    course_duration: '',
     learning_mode: learningMode,
     class_format: classFormat,
-    preferred_faculty: preferredFaculty,
-    preferred_batch: preferredBatch,
-    preferred_days: preferredDays,
+    preferred_faculty: '',
+    preferred_batch: '',
+    preferred_days: '',
     preferred_timing: preferredTiming,
-    expected_joining_date: joiningDate,
+    expected_joining_date: '',
     documents,
     installment_preference: installmentPref,
     payment_method_preference: paymentPref,
@@ -208,10 +200,41 @@ export function AdmissionWizard({
     consent_academy_rules: cRules,
     consent_privacy_policy: cPrivacy,
     consent_terms: cTerms,
-    consent_guardian_minor: cGuardian,
+    consent_guardian_minor: isMinor ? cGuardian : false,
     consent_media_publication_optional: cMediaOpt,
-    acknowledgement_name: ackName,
+    acknowledgement_name: ackName || (isMinor ? guardianName : fullName),
   });
+
+  function validateStepAndNext() {
+    setError('');
+    if (step === 0) {
+      if (fullName.trim().length < 2) {
+        setError('Please enter student full name.');
+        return;
+      }
+      if (!dob) {
+        setError('Please select date of birth.');
+        return;
+      }
+      if (mobile.replace(/\D/g, '').length < 8) {
+        setError('Please enter a valid mobile number.');
+        return;
+      }
+      if (isMinor && (guardianName.trim().length < 2 || guardianMobile.replace(/\D/g, '').length < 8)) {
+        setError('For students under 18, please enter parent name and parent mobile number.');
+        return;
+      }
+    }
+    if (step === 1 && selectedSlugs.length === 0) {
+      setError('Please select at least 1 course to continue.');
+      return;
+    }
+    if (step === 1 && !ackName) {
+      setAckName(isMinor ? guardianName || fullName : fullName);
+    }
+    setStep((s) => Math.min(2, s + 1));
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   async function saveDraft() {
     setSaving(true);
@@ -229,14 +252,9 @@ export function AdmissionWizard({
         return;
       }
       setApplicationId(data.application_id);
-      setApplicationRef(data.application_ref);
       if (data.resume_token) setResumeToken(data.resume_token);
       if (data.fees) setServerFees(data.fees);
-      setInfoMsg(
-        data.resume_token
-          ? `Draft saved! Reference: ${data.application_ref} | Secure Resume Token (save this privately): ${data.resume_token}`
-          : `Draft updated (${data.application_ref}).`
-      );
+      setInfoMsg(`Draft saved! Reference: ${data.application_ref}`);
     } catch {
       setError('Network error while saving draft.');
     } finally {
@@ -273,54 +291,59 @@ export function AdmissionWizard({
   }
 
   const inputCls =
-    'w-full rounded-xl border border-white/15 bg-bw-midnight px-4 py-2.5 text-sm text-white placeholder:text-bw-muted/50 focus:border-bw-cyan focus:outline-none';
-  const labelCls = 'mb-1.5 block text-xs font-medium text-bw-muted';
+    'w-full rounded-xl border border-white/15 bg-bw-midnight px-4 py-3 text-sm text-white placeholder:text-bw-muted/50 focus:border-bw-cyan focus:outline-none';
+  const labelCls = 'mb-1.5 block text-xs font-semibold text-white/90';
 
   if (submittedRef) {
     return (
-      <div className="bw-card rounded-3xl p-8 sm:p-10 space-y-6 print:border-black print:bg-white print:text-black">
+      <div className="bw-card rounded-3xl p-6 sm:p-10 space-y-6 print:border-black print:bg-white print:text-black">
         <div className="flex items-center gap-3 text-emerald-400">
-          <CheckCircle2 className="h-8 w-8" />
+          <CheckCircle2 className="h-9 w-9 shrink-0" />
           <div>
             <h2 className="font-display text-2xl font-bold text-white print:text-black">
-              Application Submitted
+              Admission Form Submitted!
             </h2>
             <p className="text-xs text-bw-muted">
-              Reference Number: <span className="font-mono text-sm font-bold text-bw-cyan">{submittedRef}</span>
+              Reference No:{' '}
+              <span className="font-mono text-sm font-bold text-bw-cyan">{submittedRef}</span>
             </p>
           </div>
         </div>
 
         <p className="text-sm leading-relaxed text-bw-muted print:text-black">
-          Your application is now <strong>Under Review Queue</strong> (admissions are never
-          automatically approved). Our academy team will review your details, verify documents if
-          attached, schedule a demo/counselling call, confirm fees, and issue your unique Student ID.
+          Thank you, <strong className="text-white">{fullName}</strong>! Our academy team will review your
+          application and contact you shortly to confirm your batch, schedule, and fees.
         </p>
 
         {duplicateFlagged && (
-          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-300">
-            Note: Our system detected a possible earlier application with matching contact details
-            and flagged it for manual reviewer verification so your request is not lost.
+          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300">
+            Note: A similar application was already received earlier — our team will verify before approving.
           </div>
         )}
 
-        <div className="grid gap-3 rounded-2xl border border-white/10 bg-bw-midnight/60 p-5 text-xs sm:grid-cols-2">
-          <div><span className="text-bw-muted">Applicant:</span> <strong className="text-white">{fullName}</strong></div>
-          <div><span className="text-bw-muted">Mobile:</span> <strong className="text-white">{mobile}</strong></div>
-          <div><span className="text-bw-muted">Minor Status:</span> <strong className="text-white">{isMinor ? 'Under 18 (Guardian Consent Recorded)' : 'Adult (18+)'}</strong></div>
-          <div><span className="text-bw-muted">Selected Courses:</span> <strong className="text-white">{selectedCourseObjects.map((c) => c.name).join(', ')}</strong></div>
-        </div>
+        {serverFees && serverFees.total_payable_amount > 0 && (
+          <div className="rounded-2xl border border-bw-cyan/25 bg-bw-navy/60 p-4 text-sm">
+            <p className="text-xs font-semibold uppercase tracking-wider text-bw-cyan">Estimated Fees</p>
+            <p className="mt-1 font-bold text-white tabular-nums">
+              {formatINR(serverFees.total_payable_amount)}
+            </p>
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-3 print:hidden">
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-full bg-bw-primary px-5 py-2.5 text-xs font-semibold text-white"
+            className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-xs font-semibold text-white hover:border-bw-cyan"
           >
-            <Printer className="h-4 w-4" /> Print / Save PDF
+            <Printer className="h-4 w-4" />
+            Print / Save PDF
           </button>
-          <Link href="/" className="rounded-full border border-white/20 px-5 py-2.5 text-xs font-semibold text-white">
-            Return Home
+          <Link
+            href="/"
+            className="rounded-full bg-bw-primary px-6 py-2.5 text-xs font-semibold text-white"
+          >
+            Back to Home
           </Link>
         </div>
       </div>
@@ -328,348 +351,633 @@ export function AdmissionWizard({
   }
 
   return (
-    <div className="space-y-6">
-      {/* Top Toolbar + Progress Indicator */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="text-xs text-bw-muted">
-          Step {step + 1} of {STEPS.length} — <span className="font-semibold text-bw-cyan">Section {STEPS[step].code}: {STEPS[step].label}</span>
-          {applicationRef && <span className="ml-2 font-mono text-white">({applicationRef})</span>}
-        </div>
-        <div className="flex items-center gap-2">
-          <Link href="/admission/resume" className="rounded-full border border-white/15 px-3.5 py-1.5 text-xs text-bw-muted hover:text-white">
-            Resume Draft
-          </Link>
-          <button
-            type="button"
-            onClick={saveDraft}
-            disabled={saving}
-            className="inline-flex items-center gap-1.5 rounded-full border border-bw-cyan/40 px-4 py-1.5 text-xs font-semibold text-bw-cyan hover:bg-bw-cyan hover:text-bw-midnight transition"
-          >
-            <Save className="h-3.5 w-3.5" /> {saving ? 'Saving...' : 'Save Draft'}
-          </button>
+    <div className="space-y-5">
+      {/* Simple 3-Step Progress Bar */}
+      <div className="bw-card rounded-2xl p-3 sm:p-4">
+        <div className="grid grid-cols-3 gap-2">
+          {STEPS.map((s) => {
+            const active = s.id === step;
+            const done = s.id < step;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => {
+                  if (s.id <= step) setStep(s.id);
+                }}
+                className={`flex items-center justify-center gap-2 rounded-xl py-2.5 px-2 text-xs font-bold transition ${
+                  active
+                    ? 'bg-gradient-to-r from-bw-primary to-[#0099ff] text-white shadow-[0_0_20px_rgba(0,102,255,0.4)]'
+                    : done
+                      ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                      : 'bg-white/[0.04] text-bw-muted border border-white/10'
+                }`}
+              >
+                <span
+                  className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ${
+                    active ? 'bg-white/25' : done ? 'bg-emerald-500/30' : 'bg-white/10'
+                  }`}
+                >
+                  {done ? '✓' : s.num}
+                </span>
+                <span>{s.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Stepper */}
-      <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
-        {STEPS.map((s) => (
-          <button
-            key={s.code}
-            type="button"
-            onClick={() => setStep(s.id)}
-            className={`rounded-xl border px-1.5 py-2 text-center text-[11px] font-semibold transition ${
-              step === s.id
-                ? 'border-bw-cyan bg-bw-primary text-white'
-                : s.id < step
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                : 'border-white/10 bg-bw-navy/60 text-bw-muted'
-            }`}
-          >
-            <span className="block font-mono">{s.code}</span>
-            <span className="hidden sm:block truncate">{s.label}</span>
-          </button>
-        ))}
-      </div>
-
-      {infoMsg && (
-        <div role="status" className="rounded-xl border border-bw-cyan/30 bg-bw-primary/10 px-4 py-3 text-xs text-bw-cyan break-all">
-          {infoMsg}
-        </div>
-      )}
-      {error && (
-        <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-300">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      {/* Section Content Card */}
-      <div className="bw-card rounded-3xl p-6 sm:p-8 space-y-5">
+      {/* Form Card */}
+      <div className="bw-card rounded-3xl p-5 sm:p-8 space-y-5">
+        {/* STEP 1 — Student & Parent */}
         {step === 0 && (
-          <>
-            <h2 className="font-display text-xl font-bold text-white">Section A — Personal Information</h2>
+          <div className="space-y-5">
+            <div>
+              <h2 className="font-display text-xl font-bold text-white">Student Details</h2>
+              <p className="mt-1 text-xs text-bw-muted">Just the basics — takes 20 seconds!</p>
+            </div>
+
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className={labelCls}>Student Full Name *</label>
-                <input required value={fullName} onChange={(e) => setFullName(e.target.value)} className={inputCls} />
+                <input
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Enter full name"
+                  className={inputCls}
+                />
               </div>
               <div>
-                <label className={labelCls}>Date of Birth * {calculatedAge !== null && <span className="text-bw-cyan">(Age: {calculatedAge}{isMinor ? ' — Minor' : ''})</span>}</label>
-                <input type="date" required value={dob} onChange={(e) => setDob(e.target.value)} className={inputCls} />
-              </div>
-              <div>
-                <label className={labelCls}>Gender (optional)</label>
-                <select value={gender} onChange={(e) => setGender(e.target.value)} className={inputCls}>
-                  <option value="">Prefer not to say</option>
-                  <option value="male">Male</option>
-                  <option value="female">Female</option>
-                  <option value="other">Other</option>
-                </select>
-              </div>
-              <div>
-                <label className={labelCls}>Mobile Number *</label>
-                <input type="tel" required value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="+91" className={inputCls} />
-              </div>
-              <div>
-                <label className={labelCls}>Alternate Mobile</label>
-                <input type="tel" value={altMobile} onChange={(e) => setAltMobile(e.target.value)} className={inputCls} />
-              </div>
-              <div>
-                <label className={labelCls}>Email Address</label>
-                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />
-              </div>
-              <div className="sm:col-span-2">
-                <label className={labelCls}>Residential Address</label>
-                <input value={address} onChange={(e) => setAddress(e.target.value)} className={inputCls} />
-              </div>
-              <div>
-                <label className={labelCls}>City</label>
-                <input value={city} onChange={(e) => setCity(e.target.value)} className={inputCls} />
-              </div>
-              <div>
-                <label className={labelCls}>State</label>
-                <input value={stateName} onChange={(e) => setStateName(e.target.value)} className={inputCls} />
-              </div>
-              <div>
-                <label className={labelCls}>PIN Code (6 digits)</label>
-                <input maxLength={6} value={pinCode} onChange={(e) => setPinCode(e.target.value)} className={inputCls} />
-              </div>
-              <div>
-                <label className={labelCls}>Country</label>
-                <input value={country} onChange={(e) => setCountry(e.target.value)} className={inputCls} />
+                <label className={labelCls}>
+                  Date of Birth *{' '}
+                  {calculatedAge !== null && (
+                    <span className="ml-1 rounded-full bg-bw-cyan/15 px-2 py-0.5 text-[10px] font-semibold text-bw-cyan">
+                      Age {calculatedAge}
+                    </span>
+                  )}
+                </label>
+                <input
+                  type="date"
+                  value={dob}
+                  onChange={(e) => setDob(e.target.value)}
+                  className={inputCls}
+                />
               </div>
             </div>
-          </>
-        )}
 
-        {step === 1 && (
-          <>
-            <h2 className="font-display text-xl font-bold text-white">Section B — Parent &amp; Guardian Information</h2>
-            {isMinor ? (
-              <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-300">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>Applicant is under 18 years of age. Guardian details and verifiable guardian consent (Section G) are mandatory under India&apos;s DPDP Act 2023.</span>
-              </div>
-            ) : (
-              <p className="text-xs text-bw-muted">Optional for students aged 18 and above; mandatory if the student is a minor.</p>
-            )}
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div><label className={labelCls}>Parent / Guardian Name {isMinor && '*'}</label><input value={guardianName} onChange={(e) => setGuardianName(e.target.value)} className={inputCls} /></div>
-              <div><label className={labelCls}>Relationship {isMinor && '*'}</label><input value={guardianRel} onChange={(e) => setGuardianRel(e.target.value)} placeholder="Mother / Father / Legal Guardian" className={inputCls} /></div>
-              <div><label className={labelCls}>Guardian Mobile {isMinor && '*'}</label><input type="tel" value={guardianMobile} onChange={(e) => setGuardianMobile(e.target.value)} className={inputCls} /></div>
-              <div><label className={labelCls}>Alternate Contact</label><input type="tel" value={guardianAlt} onChange={(e) => setGuardianAlt(e.target.value)} className={inputCls} /></div>
-              <div><label className={labelCls}>Guardian Email</label><input type="email" value={guardianEmail} onChange={(e) => setGuardianEmail(e.target.value)} className={inputCls} /></div>
-              <div><label className={labelCls}>Emergency Contact</label><input value={emergencyContact} onChange={(e) => setEmergencyContact(e.target.value)} className={inputCls} /></div>
-            </div>
-          </>
-        )}
-
-        {step === 2 && (
-          <>
-            <h2 className="font-display text-xl font-bold text-white">Section C — Educational &amp; Musical Background</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div><label className={labelCls}>School / College (optional)</label><input value={school} onChange={(e) => setSchool(e.target.value)} className={inputCls} /></div>
-              <div><label className={labelCls}>Qualification (optional)</label><input value={qualification} onChange={(e) => setQualification(e.target.value)} className={inputCls} /></div>
-              <div><label className={labelCls}>Occupation (optional)</label><input value={occupation} onChange={(e) => setOccupation(e.target.value)} className={inputCls} /></div>
-              <div><label className={labelCls}>Existing Instruments Owned</label><input value={instruments} onChange={(e) => setInstruments(e.target.value)} className={inputCls} /></div>
-              <div className="sm:col-span-2"><label className={labelCls}>Previous Music Training</label><textarea rows={2} value={prevTraining} onChange={(e) => setPrevTraining(e.target.value)} className={inputCls} /></div>
-              <div className="sm:col-span-2"><label className={labelCls}>Previous Experience / Performances</label><textarea rows={2} value={prevExp} onChange={(e) => setPrevExp(e.target.value)} className={inputCls} /></div>
-              <div className="sm:col-span-2"><label className={labelCls}>Learning Objectives</label><textarea rows={2} value={objectives} onChange={(e) => setObjectives(e.target.value)} className={inputCls} /></div>
-            </div>
-          </>
-        )}
-
-        {step === 3 && (
-          <>
-            <h2 className="font-display text-xl font-bold text-white">Section D — Course Selection *</h2>
-            <p className="text-xs text-bw-muted">Select up to 6 courses (vocal, instruments, production, or DAW software).</p>
-            <div className="grid max-h-64 gap-2 overflow-y-auto rounded-xl border border-white/10 bg-bw-midnight/60 p-3 sm:grid-cols-2">
-              {courses.map((c) => {
-                const checked = selectedSlugs.includes(c.slug);
-                return (
-                  <label
-                    key={c.slug}
-                    className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-xs transition ${
-                      checked ? 'border-bw-cyan bg-bw-primary/20 text-white' : 'border-white/10 text-bw-muted hover:text-white'
+            <div>
+              <label className={labelCls}>School Class / Category (optional)</label>
+              <div className="flex flex-wrap gap-2">
+                {CLASS_OPTIONS.map((cls) => (
+                  <button
+                    key={cls}
+                    type="button"
+                    onClick={() => setStudentClass(studentClass === cls ? '' : cls)}
+                    className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                      studentClass === cls
+                        ? 'bg-bw-cyan text-bw-midnight font-bold'
+                        : 'border border-white/15 bg-bw-midnight text-white/85 hover:border-bw-cyan/50'
                     }`}
                   >
-                    <input type="checkbox" checked={checked} onChange={() => toggleCourse(c.slug)} className="accent-bw-cyan" />
-                    <span className="truncate font-medium">{c.name_en}</span>
-                  </label>
+                    {cls}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className={labelCls}>Mobile / WhatsApp Number *</label>
+                <input
+                  type="tel"
+                  value={mobile}
+                  onChange={(e) => setMobile(e.target.value)}
+                  placeholder="10-digit mobile number"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>City (optional)</label>
+                <input
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="Your city"
+                  className={inputCls}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className={labelCls}>Email (optional)</label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="example@gmail.com"
+                className={inputCls}
+              />
+            </div>
+
+            {/* Parent / Guardian Auto-Shows ONLY for minors (<18) */}
+            {isMinor && (
+              <div className="rounded-2xl border border-bw-cyan/30 bg-bw-primary/10 p-4 space-y-4">
+                <div className="flex items-center gap-2 text-xs font-bold text-bw-cyan">
+                  <ShieldCheck className="h-4 w-4" />
+                  Parent / Guardian Details (Required for Age under 18)
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className={labelCls}>Parent / Guardian Name *</label>
+                    <input
+                      value={guardianName}
+                      onChange={(e) => setGuardianName(e.target.value)}
+                      placeholder="Mother / Father name"
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Parent Mobile *</label>
+                    <input
+                      type="tel"
+                      value={guardianMobile}
+                      onChange={(e) => setGuardianMobile(e.target.value)}
+                      placeholder="Parent phone number"
+                      className={inputCls}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {(['Father', 'Mother', 'Guardian'] as const).map((rel) => (
+                    <button
+                      key={rel}
+                      type="button"
+                      onClick={() => setGuardianRel(rel)}
+                      className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                        guardianRel === rel
+                          ? 'bg-bw-primary text-white'
+                          : 'border border-white/20 text-bw-muted hover:text-white'
+                      }`}
+                    >
+                      {rel}
+                    </button>
+                  ))}
+                  {mobile && (
+                    <button
+                      type="button"
+                      onClick={() => setGuardianMobile(mobile)}
+                      className="ml-auto text-[11px] font-semibold text-bw-cyan hover:underline"
+                    >
+                      Same as above mobile
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* STEP 2 — Course & Timing */}
+        {step === 1 && (
+          <div className="space-y-5">
+            <div>
+              <h2 className="font-display text-xl font-bold text-white">Choose Course &amp; Timing</h2>
+              <p className="mt-1 text-xs text-bw-muted">
+                Tap to select 1 or more classes ({selectedSlugs.length} selected)
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {courses.map((c) => {
+                const picked = selectedSlugs.includes(c.slug);
+                return (
+                  <button
+                    key={c.slug}
+                    type="button"
+                    onClick={() => toggleCourse(c.slug)}
+                    className={`rounded-full px-3.5 py-2 text-xs font-semibold transition active:scale-95 ${
+                      picked
+                        ? 'bg-gradient-to-r from-bw-primary to-bw-cyan text-bw-midnight shadow-[0_0_16px_rgba(0,180,255,0.4)]'
+                        : 'border border-white/15 bg-bw-midnight text-white/90 hover:border-bw-cyan/50'
+                    }`}
+                  >
+                    {picked ? '✓ ' : ''}
+                    {c.name_en}
+                  </button>
                 );
               })}
             </div>
+
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
-                <label className={labelCls}>Level</label>
-                <select value={courseLevel} onChange={(e) => setCourseLevel(e.target.value as typeof courseLevel)} className={inputCls}>
-                  <option value="beginner">Beginner</option>
-                  <option value="intermediate">Intermediate</option>
-                  <option value="advanced">Advanced</option>
-                </select>
-              </div>
-              <div>
                 <label className={labelCls}>Learning Mode</label>
-                <select value={learningMode} onChange={(e) => setLearningMode(e.target.value as typeof learningMode)} className={inputCls}>
-                  <option value="offline">Offline</option>
-                  <option value="online">Online</option>
-                  <option value="hybrid">Hybrid</option>
-                </select>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(['offline', 'online', 'hybrid'] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setLearningMode(m)}
+                      className={`rounded-xl py-2 text-xs font-semibold capitalize transition ${
+                        learningMode === m
+                          ? 'bg-bw-primary text-white'
+                          : 'border border-white/15 bg-bw-midnight text-bw-muted'
+                      }`}
+                    >
+                      {m}
+                    </button>
+                  ))}
+                </div>
               </div>
+
               <div>
-                <label className={labelCls}>Class Format</label>
-                <select value={classFormat} onChange={(e) => setClassFormat(e.target.value as typeof classFormat)} className={inputCls}>
-                  <option value="group">Group Classes</option>
-                  <option value="personal">Personal Classes</option>
-                </select>
+                <label className={labelCls}>Class Type</label>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {(['group', 'personal'] as const).map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setClassFormat(f)}
+                      className={`rounded-xl py-2 text-xs font-semibold capitalize transition ${
+                        classFormat === f
+                          ? 'bg-bw-primary text-white'
+                          : 'border border-white/15 bg-bw-midnight text-bw-muted'
+                      }`}
+                    >
+                      {f}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div><label className={labelCls}>Preferred Days</label><input value={preferredDays} onChange={(e) => setPreferredDays(e.target.value)} placeholder="Mon/Wed/Fri" className={inputCls} /></div>
-              <div><label className={labelCls}>Preferred Timing</label><input value={preferredTiming} onChange={(e) => setPreferredTiming(e.target.value)} placeholder="05:00 PM" className={inputCls} /></div>
-              <div><label className={labelCls}>Expected Joining Date</label><input type="date" value={joiningDate} onChange={(e) => setJoiningDate(e.target.value)} className={inputCls} /></div>
-              <div><label className={labelCls}>Preferred Faculty (optional)</label><input value={preferredFaculty} onChange={(e) => setPreferredFaculty(e.target.value)} className={inputCls} /></div>
-              <div><label className={labelCls}>Preferred Batch (optional)</label><input value={preferredBatch} onChange={(e) => setPreferredBatch(e.target.value)} className={inputCls} /></div>
-              <div><label className={labelCls}>Preferred Duration</label><input value={courseDuration} onChange={(e) => setCourseDuration(e.target.value)} placeholder="3 / 6 / 12 months" className={inputCls} /></div>
+
+              <div>
+                <label className={labelCls}>Level</label>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(['beginner', 'intermediate', 'advanced'] as const).map((lv) => (
+                    <button
+                      key={lv}
+                      type="button"
+                      onClick={() => setCourseLevel(lv)}
+                      className={`rounded-xl py-2 text-[11px] font-semibold capitalize transition ${
+                        courseLevel === lv
+                          ? 'bg-bw-primary text-white'
+                          : 'border border-white/15 bg-bw-midnight text-bw-muted'
+                      }`}
+                    >
+                      {lv === 'intermediate' ? 'Mid' : lv}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
-          </>
+
+            <div>
+              <label className={labelCls}>Preferred Timing (optional)</label>
+              <div className="flex flex-wrap gap-2">
+                {TIMING_OPTIONS.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setPreferredTiming(preferredTiming === t ? '' : t)}
+                    className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                      preferredTiming === t
+                        ? 'bg-bw-cyan text-bw-midnight font-bold'
+                        : 'border border-white/15 bg-bw-midnight text-white/85'
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Collapsible Optional Extras — keeps the form clean & stress-free */}
+            <div className="rounded-2xl border border-white/10 bg-white/[0.02]">
+              <button
+                type="button"
+                onClick={() => setShowOptional((v) => !v)}
+                className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-semibold text-bw-cyan"
+              >
+                <span>+ Optional Details (School, Experience, Photo Upload)</span>
+                <ChevronDown className={`h-4 w-4 transition ${showOptional ? 'rotate-180' : ''}`} />
+              </button>
+              {showOptional && (
+                <div className="space-y-4 border-t border-white/10 p-4">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className={labelCls}>School / College Name</label>
+                      <input
+                        value={school}
+                        onChange={(e) => setSchool(e.target.value)}
+                        placeholder="Optional"
+                        className={inputCls}
+                      />
+                    </div>
+                    <div>
+                      <label className={labelCls}>Previous Music Training</label>
+                      <input
+                        value={prevTraining}
+                        onChange={(e) => setPrevTraining(e.target.value)}
+                        placeholder="e.g., None / 1 year guitar"
+                        className={inputCls}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className={labelCls}>Upload Photo or Certificate (Optional, JPG/PNG/PDF)</label>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        value={docTypeSelect}
+                        onChange={(e) => setDocTypeSelect(e.target.value as DocMeta['document_type'])}
+                        className="rounded-xl border border-white/15 bg-bw-midnight px-3 py-2 text-xs text-white"
+                      >
+                        <option value="student_photo">Student Photo</option>
+                        <option value="music_certificate">Music Certificate</option>
+                        <option value="other">Other Document</option>
+                      </select>
+                      <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-bw-cyan/40 bg-bw-primary/10 px-4 py-2 text-xs font-semibold text-bw-cyan">
+                        <FileUp className="h-4 w-4" />
+                        Choose File
+                        <input
+                          type="file"
+                          accept=".jpg,.jpeg,.png,.webp,.pdf"
+                          className="hidden"
+                          onChange={(e) => handleFilePick(e.target.files?.[0])}
+                        />
+                      </label>
+                    </div>
+                    {documents.length > 0 && (
+                      <ul className="mt-2 space-y-1.5">
+                        {documents.map((doc, idx) => (
+                          <li
+                            key={`${doc.file_name}-${idx}`}
+                            className="flex items-center justify-between rounded-lg bg-bw-midnight px-3 py-1.5 text-xs"
+                          >
+                            <span className="truncate text-white">{doc.file_name}</span>
+                            <button
+                              type="button"
+                              onClick={() => setDocuments((p) => p.filter((_, i) => i !== idx))}
+                              className="text-red-400"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         )}
 
-        {step === 4 && (
-          <>
-            <h2 className="font-display text-xl font-bold text-white">Section E — Document Upload (Private Storage)</h2>
-            <p className="text-xs text-bw-muted">
-              Aadhaar is <strong>not</strong> required by default. Allowed types: JPG, PNG, WebP, PDF (max 10 MB each). Files are stored in a private bucket once uploaded.
-            </p>
-            <div className="flex flex-wrap items-end gap-3">
-              <div className="flex-1 min-w-[200px]">
-                <label className={labelCls}>Document Category</label>
-                <select value={docTypeSelect} onChange={(e) => setDocTypeSelect(e.target.value as DocMeta['document_type'])} className={inputCls}>
-                  <option value="student_photo">Student Photograph</option>
-                  <option value="music_certificate">Previous Music Certificate (optional)</option>
-                  <option value="guardian_consent">Signed Guardian Consent (if minor)</option>
-                  <option value="optional_id">Identity Document (only if required)</option>
-                  <option value="other">Other Document</option>
-                </select>
+        {/* STEP 3 — Quick Summary & Submit */}
+        {step === 2 && (
+          <div className="space-y-5">
+            <div>
+              <h2 className="font-display text-xl font-bold text-white">Review &amp; Submit</h2>
+              <p className="mt-1 text-xs text-bw-muted">Check your details and tick the boxes below.</p>
+            </div>
+
+            <div className="rounded-2xl border border-bw-cyan/25 bg-bw-navy/60 p-4 space-y-2 text-xs">
+              <div className="flex justify-between gap-3">
+                <span className="text-bw-muted">Student</span>
+                <span className="font-semibold text-white">
+                  {fullName} {calculatedAge !== null ? `(${calculatedAge} yrs)` : ''} {studentClass ? `· ${studentClass}` : ''}
+                </span>
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-bw-primary px-5 py-2.5 text-xs font-semibold text-white hover:bg-bw-cyan hover:text-bw-midnight transition">
-                <FileUp className="h-4 w-4" /> Attach File
+              <div className="flex justify-between gap-3">
+                <span className="text-bw-muted">Mobile</span>
+                <span className="font-semibold text-white">{mobile}</span>
+              </div>
+              {isMinor && (
+                <div className="flex justify-between gap-3">
+                  <span className="text-bw-muted">Parent</span>
+                  <span className="font-semibold text-white">
+                    {guardianName} ({guardianRel}) · {guardianMobile}
+                  </span>
+                </div>
+              )}
+              <div className="flex justify-between gap-3">
+                <span className="text-bw-muted">Course(s)</span>
+                <span className="font-semibold text-bw-cyan text-right">
+                  {selectedCourseObjects.map((c) => c.name).join(', ')}
+                </span>
+              </div>
+              <div className="flex justify-between gap-3">
+                <span className="text-bw-muted">Class</span>
+                <span className="font-semibold text-white capitalize">
+                  {learningMode} · {classFormat} · {courseLevel}
+                  {preferredTiming ? ` · ${preferredTiming}` : ''}
+                </span>
+              </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className={labelCls}>Preferred Fee Plan</label>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(['monthly', 'quarterly', 'full'] as const).map((plan) => (
+                    <button
+                      key={plan}
+                      type="button"
+                      onClick={() => setInstallmentPref(plan)}
+                      className={`rounded-xl py-2 text-xs font-semibold capitalize ${
+                        installmentPref === plan
+                          ? 'bg-bw-primary text-white'
+                          : 'border border-white/15 bg-bw-midnight text-bw-muted'
+                      }`}
+                    >
+                      {plan}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <label className={labelCls}>Payment Mode</label>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(['upi', 'cash', 'online'] as const).map((pm) => (
+                    <button
+                      key={pm}
+                      type="button"
+                      onClick={() => setPaymentPref(pm)}
+                      className={`rounded-xl py-2 text-xs font-semibold uppercase ${
+                        paymentPref === pm
+                          ? 'bg-bw-primary text-white'
+                          : 'border border-white/15 bg-bw-midnight text-bw-muted'
+                      }`}
+                    >
+                      {pm}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <label className="flex items-center gap-2 text-xs text-bw-muted cursor-pointer">
+              <input
+                type="checkbox"
+                checked={scholarshipRequest}
+                onChange={(e) => setScholarshipRequest(e.target.checked)}
+                className="h-4 w-4 accent-bw-primary"
+              />
+              Request scholarship / fee guidance during counselling (optional)
+            </label>
+
+            <div className="space-y-2.5 rounded-2xl border border-white/10 bg-bw-midnight/60 p-4 text-xs">
+              <label className="flex items-start gap-2.5 cursor-pointer">
                 <input
-                  type="file"
-                  accept=".jpg,.jpeg,.png,.webp,.pdf"
-                  className="hidden"
-                  onChange={(e) => handleFilePick(e.target.files?.[0])}
+                  type="checkbox"
+                  checked={cAccuracy}
+                  onChange={(e) => setCAccuracy(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-bw-primary"
                 />
+                <span>The information I entered above is correct. *</span>
+              </label>
+              <label className="flex items-start gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={cRules}
+                  onChange={(e) => setCRules(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-bw-primary"
+                />
+                <span>I agree to Blue Waves Music Academy rules. *</span>
+              </label>
+              <label className="flex items-start gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={cPrivacy}
+                  onChange={(e) => setCPrivacy(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-bw-primary"
+                />
+                <span>
+                  I accept the{' '}
+                  <Link href="/privacy-policy" className="text-bw-cyan underline">
+                    Privacy Policy
+                  </Link>
+                  . *
+                </span>
+              </label>
+              <label className="flex items-start gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={cTerms}
+                  onChange={(e) => setCTerms(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-bw-primary"
+                />
+                <span>
+                  I accept the{' '}
+                  <Link href="/terms" className="text-bw-cyan underline">
+                    Terms &amp; Conditions
+                  </Link>
+                  . *
+                </span>
+              </label>
+              {isMinor && (
+                <label className="flex items-start gap-2.5 rounded-xl border border-bw-cyan/30 bg-bw-primary/10 p-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={cGuardian}
+                    onChange={(e) => setCGuardian(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 accent-bw-primary"
+                  />
+                  <span className="text-white">
+                    <strong>Parent / Guardian Consent *:</strong> I am the parent/guardian of this student (under 18) and approve their admission.
+                  </span>
+                </label>
+              )}
+              <label className="flex items-start gap-2.5 cursor-pointer text-bw-muted">
+                <input
+                  type="checkbox"
+                  checked={cMediaOpt}
+                  onChange={(e) => setCMediaOpt(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-bw-primary"
+                />
+                <span>(Optional) Allow class/performance photos &amp; videos on studio showcase.</span>
               </label>
             </div>
-            {documents.length > 0 && (
-              <ul className="divide-y divide-white/10 rounded-xl border border-white/10 bg-bw-midnight/60">
-                {documents.map((doc, idx) => (
-                  <li key={`${doc.file_name}-${idx}`} className="flex items-center justify-between px-4 py-2.5 text-xs">
-                    <span><strong className="text-white">{doc.file_name}</strong> <span className="text-bw-muted">({doc.document_type.replace(/_/g, ' ')} · {(doc.file_size_bytes / 1024).toFixed(0)} KB)</span></span>
-                    <button type="button" onClick={() => setDocuments((p) => p.filter((_, i) => i !== idx))} className="text-red-400 hover:text-red-300" aria-label="Remove document">
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </>
-        )}
 
-        {step === 5 && (
-          <>
-            <h2 className="font-display text-xl font-bold text-white">Section F — Fees &amp; Payment Preferences</h2>
-            <p className="text-xs text-bw-muted">All fees, discounts, scholarships, and taxes are strictly calculated and verified on the server during review.</p>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className={labelCls}>Installment Preference</label>
-                <select value={installmentPref} onChange={(e) => setInstallmentPref(e.target.value as typeof installmentPref)} className={inputCls}>
-                  <option value="monthly">Monthly Installments</option>
-                  <option value="quarterly">Quarterly</option>
-                  <option value="full">Full Course Payment</option>
-                  <option value="custom">Custom / Discuss with Counsellor</option>
-                </select>
-              </div>
-              <div>
-                <label className={labelCls}>Preferred Payment Mode</label>
-                <select value={paymentPref} onChange={(e) => setPaymentPref(e.target.value as typeof paymentPref)} className={inputCls}>
-                  <option value="online">Online Gateway (Razorpay — Phase 4)</option>
-                  <option value="upi">UPI</option>
-                  <option value="cash">Cash at Desk</option>
-                  <option value="card">Card</option>
-                  <option value="bank_transfer">Bank Transfer</option>
-                  <option value="cheque">Cheque</option>
-                </select>
-              </div>
-            </div>
-            <label className="flex items-center gap-2 text-xs text-bw-muted">
-              <input type="checkbox" checked={scholarshipRequest} onChange={(e) => setScholarshipRequest(e.target.checked)} className="accent-bw-cyan" />
-              Request scholarship / fee-discount consideration during counselling
-            </label>
-            <div className="rounded-xl border border-bw-cyan/20 bg-bw-primary/10 p-4 text-xs space-y-1.5">
-              <p className="font-semibold text-bw-cyan">Server-Computed Summary</p>
-              {serverFees && serverFees.total_payable_amount > 0 ? (
-                <>
-                  <p>Total Payable: <strong className="text-white tabular-nums">{formatINR(serverFees.total_payable_amount, true)}</strong></p>
-                  <p>Estimated Initial Payment: <strong className="text-white tabular-nums">{formatINR(serverFees.initial_payment_amount, true)}</strong></p>
-                  <p>Remaining Balance: <strong className="text-white tabular-nums">{formatINR(serverFees.remaining_balance_amount, true)}</strong></p>
-                </>
-              ) : (
-                <p className="text-bw-muted">Exact fee structure for your selected course(s) will be calculated and confirmed by the server after review and counselling. No payment is charged upon form submission.</p>
-              )}
-            </div>
-          </>
-        )}
-
-        {step === 6 && (
-          <>
-            <h2 className="font-display text-xl font-bold text-white">Section G — Declarations &amp; DPDP Consents</h2>
-            <div className="space-y-3 text-xs text-bw-muted">
-              <label className="flex items-start gap-2.5"><input type="checkbox" checked={cAccuracy} onChange={(e) => setCAccuracy(e.target.checked)} className="mt-0.5 accent-bw-primary" /><span>I confirm that all submitted information is accurate to the best of my knowledge. *</span></label>
-              <label className="flex items-start gap-2.5"><input type="checkbox" checked={cRules} onChange={(e) => setCRules(e.target.checked)} className="mt-0.5 accent-bw-primary" /><span>I agree to abide by the Academy rules and attendance policies. *</span></label>
-              <label className="flex items-start gap-2.5"><input type="checkbox" checked={cPrivacy} onChange={(e) => setCPrivacy(e.target.checked)} className="mt-0.5 accent-bw-primary" /><span>I accept the <Link href="/privacy-policy" className="text-bw-cyan underline">Privacy Policy</Link>. *</span></label>
-              <label className="flex items-start gap-2.5"><input type="checkbox" checked={cTerms} onChange={(e) => setCTerms(e.target.checked)} className="mt-0.5 accent-bw-primary" /><span>I accept the <Link href="/terms" className="text-bw-cyan underline">Terms and Conditions</Link>. *</span></label>
-              {isMinor && (
-                <label className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-amber-200"><input type="checkbox" checked={cGuardian} onChange={(e) => setCGuardian(e.target.checked)} className="mt-0.5 accent-amber-400" /><span><strong>Verifiable Parent / Guardian Consent (DPDP Act 2023):</strong> As the parent/legal guardian of this minor applicant (under 18), I consent to Blue Waves Music Studio processing the submitted information solely for music education services. *</span></label>
-              )}
-              <label className="flex items-start gap-2.5"><input type="checkbox" checked={cMediaOpt} onChange={(e) => setCMediaOpt(e.target.checked)} className="mt-0.5 accent-bw-cyan" /><span>(Optional) I consent to publication of student performance photos/videos on the website and social channels.</span></label>
-            </div>
             <div>
-              <label className={labelCls}>Digital Acknowledgement — Type Full Name *</label>
-              <input value={ackName} onChange={(e) => setAckName(e.target.value)} placeholder={isMinor ? guardianName || 'Guardian Full Name' : fullName || 'Applicant Full Name'} className={inputCls} />
+              <label className={labelCls}>
+                Type Name to Confirm ({isMinor ? 'Parent / Guardian' : 'Student'}) *
+              </label>
+              <input
+                value={ackName}
+                onChange={(e) => setAckName(e.target.value)}
+                placeholder={isMinor ? guardianName || 'Parent full name' : fullName || 'Full name'}
+                className={inputCls}
+              />
             </div>
-          </>
+          </div>
         )}
-      </div>
 
-      {/* Footer Navigation Buttons */}
-      <div className="flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={() => setStep((s) => Math.max(0, s - 1))}
-          disabled={step === 0}
-          className="rounded-full border border-white/20 px-6 py-2.5 text-xs font-semibold text-white disabled:opacity-40"
-        >
-          ← Previous
-        </button>
-
-        {step < STEPS.length - 1 ? (
-          <button
-            type="button"
-            onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}
-            className="rounded-full bg-bw-primary px-6 py-2.5 text-xs font-semibold text-white hover:bg-bw-cyan hover:text-bw-midnight transition"
+        {error && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300"
           >
-            Next Section →
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={submitApplication}
-            disabled={submitting}
-            className="rounded-full bg-bw-primary px-7 py-3 text-sm font-semibold text-white shadow-[0_0_24px_rgba(0,102,255,0.45)] hover:bg-bw-cyan hover:text-bw-midnight transition disabled:opacity-60"
-          >
-            {submitting ? 'Submitting Application...' : 'Submit Admission Application'}
-          </button>
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
         )}
+
+        {infoMsg && (
+          <div className="flex items-start gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-300">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{infoMsg}</span>
+          </div>
+        )}
+
+        {/* Navigation Buttons */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
+          <div className="flex items-center gap-2">
+            {step > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setError('');
+                  setStep((s) => s - 1);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2.5 text-xs font-semibold text-white hover:border-bw-cyan"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={saveDraft}
+              disabled={saving}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-2.5 text-xs text-bw-muted hover:text-white disabled:opacity-50"
+            >
+              <Save className="h-3.5 w-3.5" />
+              {saving ? 'Saving...' : 'Save Draft'}
+            </button>
+          </div>
+
+          {step < 2 ? (
+            <button
+              type="button"
+              onClick={validateStepAndNext}
+              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-bw-primary to-[#0099ff] px-6 py-2.5 text-sm font-bold text-white shadow-[0_0_20px_rgba(0,102,255,0.4)] transition active:scale-95"
+            >
+              Next Step
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={submitApplication}
+              disabled={submitting}
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-bw-primary to-bw-cyan px-7 py-3 text-sm font-bold text-bw-midnight shadow-[0_0_24px_rgba(0,180,255,0.45)] transition active:scale-95 disabled:opacity-60"
+            >
+              <Sparkles className="h-4 w-4" />
+              {submitting ? 'Submitting...' : 'Submit Admission'}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
