@@ -1,7 +1,7 @@
-# ==============================================================================
-# Migration 0001: Core System, Multi-Branch, RBAC, Sequences & Audit Logs
-# Blue Waves Music Studio — Single Centralized PostgreSQL Database
-# ==============================================================================
+-- ==============================================================================
+-- Migration 0001: Core System, Multi-Branch, RBAC, Sequences & Audit Logs
+-- Blue Waves Music Studio — Single Centralized PostgreSQL Database
+-- ==============================================================================
 
 -- Required extensions
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
