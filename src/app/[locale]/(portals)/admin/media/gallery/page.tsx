@@ -16,7 +16,10 @@ export default async function AdminGalleryPage() {
             Upload real studio, recording, academy, event, or faculty photos (JPG, PNG, WebP up to 10 MB). Photos appear immediately on the live website.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/media/videos" className="rounded-full border border-current/15 px-4 py-2 text-xs font-semibold">
+            YouTube Videos
+          </Link>
           <Link href="/gallery" className="rounded-full border border-current/15 px-4 py-2 text-xs font-semibold">
             View Live Gallery →
           </Link>

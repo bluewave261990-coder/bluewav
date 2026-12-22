@@ -14,7 +14,10 @@ import {
 import { HeroBannerSlider, type HeroSlide } from '@/components/media/HeroBannerSlider';
 import { EnquiryForm } from '@/components/forms/EnquiryForm';
 import { PortfolioPlayerClient } from '@/components/media/PortfolioPlayerClient';
+import { YouTubePortfolioClient } from '@/components/media/YouTubePortfolioClient';
 import { EmptyCmsState } from '@/components/ui/EmptyCmsState';
+import { ALL_EVENT_SERVICES } from '@/lib/cms/events-services';
+import type { PortfolioVideoItem } from '@/lib/media/youtube';
 import {
   getPublicCourses,
   getPublicServices,
@@ -25,6 +28,7 @@ import {
   getPublishedPricingPackages,
   getPublishedStudioRooms,
   getPublishedTestimonials,
+  getPublishedVideos,
 } from '@/lib/cms/queries';
 import { listGalleryPhotosSmart } from '@/lib/media/gallery-store';
 import {
@@ -54,6 +58,7 @@ export default async function HomePage() {
     testimonials,
     packages,
     galleryPhotos,
+    youtubeVideos,
   ] = await Promise.all([
     getPublicServices('production'),
     getPublicServices('recording'),
@@ -66,56 +71,24 @@ export default async function HomePage() {
     getPublishedTestimonials(),
     getPublishedPricingPackages(),
     listGalleryPhotosSmart(),
+    getPublishedVideos(),
   ]);
 
   const heroBgPhotos = galleryPhotos.filter((p) => p.is_hero_bg);
   const defaultSlides: HeroSlide[] = [
-    {
-      id: 'default-1',
-      imageUrl: HERO_DEFAULT_IMAGE,
-      eyebrow: hero('eyebrow'),
-      title: hero('title'),
-      subtitle: hero('subtitle'),
-      description: hero('description'),
-    },
-    {
-      id: 'default-2',
-      imageUrl: '/images/catalog/prod-mixing-mastering.jpg',
-      eyebrow: 'Music Production · 21 Services',
-      title: 'MIX. MASTER. RELEASE.',
-      subtitle: 'Studio-Grade Composition, Arrangement & Mastering',
-      description:
-        'From original songs, devotional bhajans, and commercial jingles to film scoring and release-ready masters.',
-    },
-    {
-      id: 'default-3',
-      imageUrl: '/images/catalog/rec-vocal-booth.jpg',
-      eyebrow: 'Recording Studio · Multi-Room',
-      title: 'RECORD LIKE A PRO.',
-      subtitle: 'Vocal, Podcast, Dubbing & Live Band Recording',
-      description:
-        'Acoustically treated vocal booths and live tracking rooms designed for crisp, broadcast-ready audio.',
-    },
-    {
-      id: 'default-4',
-      imageUrl: '/images/catalog/course-vocals.jpg',
-      eyebrow: 'Music Academy · 25 Courses',
-      title: 'LEARN. PRACTICE. PERFORM.',
-      subtitle: 'Vocals, Instruments & 6 DAW Software Programs',
-      description:
-        'Online, offline & hybrid training across Hindustani classical, Bollywood singing, guitar, piano, drums, tabla & DAWs.',
-    },
+    { id: 'default-1', imageUrl: HERO_DEFAULT_IMAGE, alt: 'Blue Waves Music Studio control room' },
+    { id: 'default-2', imageUrl: '/images/catalog/prod-mixing-mastering.jpg', alt: 'Mixing and mastering console' },
+    { id: 'default-3', imageUrl: '/images/catalog/rec-vocal-booth.jpg', alt: 'Vocal recording studio booth' },
+    { id: 'default-4', imageUrl: '/images/catalog/rec-band-live.jpg', alt: 'Live band recording room' },
+    { id: 'default-5', imageUrl: '/images/catalog/course-keys-piano.jpg', alt: 'Piano and keyboard academy' },
   ];
   const heroSlides: HeroSlide[] =
     heroBgPhotos.length > 0
       ? [
-          ...heroBgPhotos.map((p, idx) => ({
+          ...heroBgPhotos.map((p) => ({
             id: p.id,
             imageUrl: p.url,
-            eyebrow: p.category || hero('eyebrow'),
-            title: idx === 0 ? hero('title') : p.title.toUpperCase(),
-            subtitle: p.caption || hero('subtitle'),
-            description: hero('description'),
+            alt: p.title || 'Blue Waves Music Studio banner',
           })),
           ...defaultSlides.slice(0, Math.max(0, 3 - heroBgPhotos.length)),
         ]
@@ -141,14 +114,49 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* 1. VIVID SLIDING HOME BANNER */}
-      <HeroBannerSlider
-        slides={heroSlides}
-        bookStudioLabel={nav('bookStudio')}
-        joinAcademyLabel={nav('joinAcademy')}
-        bookDemoLabel={nav('bookDemo')}
-        listenWorkLabel={nav('listenWork')}
-      />
+      {/* 1. PURE IMAGE-ONLY SLIDING HOME BANNER (zero text over photos) */}
+      <HeroBannerSlider slides={heroSlides} />
+
+      {/* Compact Action Strip Below Banner */}
+      <section className="border-b border-white/10 bg-bw-navy/40 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-center md:flex-row md:text-left">
+          <div>
+            <h1 className="font-poster text-3xl tracking-wide text-white sm:text-4xl">
+              {hero('title')}
+            </h1>
+            <p className="mt-1 text-xs font-medium text-bw-cyan sm:text-sm">
+              {hero('subtitle')}
+            </p>
+          </div>
+          <div className="grid w-full max-w-md grid-cols-2 gap-2 sm:flex sm:w-auto sm:max-w-none sm:flex-wrap sm:justify-center">
+            <Link
+              href="/book-studio"
+              className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-bw-primary to-[#0099ff] px-4 py-2.5 text-xs font-bold text-white shadow-[0_0_20px_rgba(0,102,255,0.45)] transition active:scale-[0.97]"
+            >
+              {nav('bookStudio')}
+            </Link>
+            <Link
+              href="/admission"
+              className="inline-flex items-center justify-center rounded-full border border-bw-cyan/50 bg-bw-midnight/70 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-bw-cyan hover:text-bw-midnight active:scale-[0.97]"
+            >
+              {nav('joinAcademy')}
+            </Link>
+            <Link
+              href="/events"
+              className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/[0.03] px-4 py-2.5 text-xs font-semibold text-white transition hover:border-bw-cyan hover:text-bw-cyan active:scale-[0.97]"
+            >
+              Book Events
+            </Link>
+            <Link
+              href="/videos"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-bw-cyan/30 bg-bw-cyan/10 px-4 py-2.5 text-xs font-semibold text-bw-cyan transition hover:bg-bw-cyan/20 active:scale-[0.97]"
+            >
+              <Music className="h-3.5 w-3.5" />
+              Watch Videos
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* 2. THREE BUSINESS DIVISIONS — CREATIVE VISUAL CARDS */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
@@ -423,16 +431,91 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 7. FEATURED MUSIC PORTFOLIO */}
-      <section className="border-y border-white/10 bg-bw-navy/40 px-4 py-20 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-            <h2 className="font-display text-3xl font-extrabold text-white">{sec('featuredPortfolio')}</h2>
-            <Link href="/portfolio" className="text-sm font-semibold text-bw-cyan hover:underline">
-              {common('viewAll')} →
-            </Link>
+      {/* 7. WATCH & LISTEN — YOUTUBE PORTFOLIO & AUDIO */}
+      <section className="border-y border-white/10 bg-bw-navy/40 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <div className="mx-auto max-w-7xl space-y-12">
+          <div>
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-bw-cyan">
+                  Our Work Showcase
+                </p>
+                <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+                  Watch &amp; Listen — YouTube Portfolio
+                </h2>
+              </div>
+              <Link href="/videos" className="text-sm font-semibold text-bw-cyan hover:underline">
+                {common('viewAll')} →
+              </Link>
+            </div>
+            <YouTubePortfolioClient
+              videos={(youtubeVideos as PortfolioVideoItem[]).slice(0, 6)}
+            />
           </div>
-          <PortfolioPlayerClient tracks={tracks.slice(0, 6)} />
+
+          {tracks.length > 0 && (
+            <div>
+              <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+                <h3 className="font-display text-xl font-bold text-white sm:text-2xl">
+                  {sec('featuredPortfolio')}
+                </h3>
+                <Link href="/portfolio" className="text-sm font-semibold text-bw-cyan hover:underline">
+                  {common('viewAll')} →
+                </Link>
+              </div>
+              <PortfolioPlayerClient tracks={tracks.slice(0, 6)} />
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 7B. ALL TYPES OF EVENTS SERVICES */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4 sm:mb-10">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-bw-cyan">
+              All Types of Events
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+              Live Events, Shows &amp; Sound Services
+            </h2>
+          </div>
+          <Link href="/events" className="text-sm font-semibold text-bw-cyan hover:underline">
+            {common('viewAll')} ({ALL_EVENT_SERVICES.length}) →
+          </Link>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+          {ALL_EVENT_SERVICES.slice(0, 4).map((ev) => (
+            <Link
+              key={ev.slug}
+              href="/events"
+              className="bw-card group flex flex-col overflow-hidden rounded-2xl transition active:scale-[0.98]"
+            >
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-bw-navy">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={ev.image}
+                  alt={ev.title}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bw-midnight/85 via-transparent to-transparent"
+                />
+                <span className="absolute left-3 top-3 rounded-full border border-bw-cyan/40 bg-bw-midnight/80 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-bw-cyan backdrop-blur-md">
+                  {ev.tag}
+                </span>
+              </div>
+              <div className="flex flex-1 flex-col p-4">
+                <h3 className="font-display text-sm font-bold text-white transition group-hover:text-bw-cyan">
+                  {ev.title}
+                </h3>
+                <p className="mt-1 flex-1 text-xs text-bw-muted">{ev.shortDesc}</p>
+                <span className="mt-3 text-xs font-semibold text-bw-cyan">Book Event →</span>
+              </div>
+            </Link>
+          ))}
         </div>
       </section>
 
