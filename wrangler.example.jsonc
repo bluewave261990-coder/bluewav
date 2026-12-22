@@ -1,0 +1,16 @@
+// Cloudflare Workers (OpenNext) deployment template — copy to wrangler.jsonc when ready.
+// Do NOT commit real secret values here; store secrets via `wrangler secret put <KEY>`.
+{
+  "name": "blue-waves-music-studio",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": ".open-next/worker.js",
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "NEXT_PUBLIC_DEFAULT_LOCALE": "en",
+    "NEXT_PUBLIC_DEMO_MODE": "false"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Blue Waves Music Studio",
+  "short_name": "Blue Waves",
+  "description": "Where Music Comes to Life. Music Production, Recording Studio & Music Academy.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080D18",
+  "theme_color": "#0066FF",
+  "orientation": "portrait-primary",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "/icons/blue-waves-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

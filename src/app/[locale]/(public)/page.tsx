@@ -1,0 +1,515 @@
+import { getTranslations } from 'next-intl/server';
+import { Link } from '@/i18n/routing';
+import {
+  ArrowRight,
+  Disc3,
+  GraduationCap,
+  Headphones,
+  Mic2,
+  Music,
+  Sliders,
+  Sparkles,
+  CalendarDays,
+  CheckCircle2,
+} from 'lucide-react';
+import { HeroWaveform } from '@/components/media/HeroWaveform';
+import { EnquiryForm } from '@/components/forms/EnquiryForm';
+import { PortfolioPlayerClient } from '@/components/media/PortfolioPlayerClient';
+import { EmptyCmsState } from '@/components/ui/EmptyCmsState';
+import {
+  getPublicCourses,
+  getPublicServices,
+  getPublishedArtists,
+  getPublishedEvents,
+  getPublishedFaculty,
+  getPublishedPortfolioTracks,
+  getPublishedPricingPackages,
+  getPublishedStudioRooms,
+  getPublishedTestimonials,
+} from '@/lib/cms/queries';
+import { listGalleryPhotos } from '@/lib/media/local-gallery';
+import { formatDateIN, formatINR } from '@/lib/format';
+
+export const dynamic = 'force-dynamic';
+
+export default async function HomePage() {
+  const hero = await getTranslations('hero');
+  const nav = await getTranslations('nav');
+  const sec = await getTranslations('sections');
+  const common = await getTranslations('common');
+
+  const [
+    prodServices,
+    recServices,
+    courses,
+    tracks,
+    artists,
+    faculty,
+    rooms,
+    events,
+    testimonials,
+    packages,
+    galleryPhotos,
+  ] = await Promise.all([
+    getPublicServices('production'),
+    getPublicServices('recording'),
+    getPublicCourses(),
+    getPublishedPortfolioTracks(),
+    getPublishedArtists(),
+    getPublishedFaculty(),
+    getPublishedStudioRooms(),
+    getPublishedEvents(),
+    getPublishedTestimonials(),
+    getPublishedPricingPackages(),
+    listGalleryPhotos(),
+  ]);
+
+  const heroBgPhoto = galleryPhotos.find((p) => p.is_hero_bg);
+
+  const featuredProd = prodServices.filter((s) => s.is_featured).slice(0, 6);
+  const featuredRec = recServices.filter((s) => s.is_featured).slice(0, 6);
+  const featuredCourses = courses.filter((c) => c.is_featured).slice(0, 6);
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'MusicSchool',
+    name: 'Blue Waves Music Studio',
+    slogan: 'Where Music Comes to Life.',
+    description:
+      'Professional Music Production, Recording Studio, and Music Academy.',
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      {/* 1. CINEMATIC HERO */}
+      <section className="bw-glow relative overflow-hidden border-b border-white/10 px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+        {heroBgPhoto && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={heroBgPhoto.url}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25"
+            />
+            <div
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bw-midnight/75 via-bw-midnight/60 to-bw-midnight"
+              aria-hidden="true"
+            />
+          </>
+        )}
+        <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center text-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-bw-cyan/30 bg-bw-navy/80 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-bw-cyan">
+            <Sparkles className="h-3.5 w-3.5" />
+            {hero('eyebrow')}
+          </span>
+
+          <h1 className="mt-7 font-poster text-5xl leading-[0.95] tracking-wide text-white sm:text-7xl lg:text-8xl">
+            {hero('title')}
+          </h1>
+
+          <p className="mt-5 font-display text-lg font-semibold text-bw-cyan sm:text-2xl">
+            {hero('subtitle')}
+          </p>
+
+          <p className="mt-5 max-w-3xl text-sm leading-relaxed text-bw-muted sm:text-base">
+            {hero('description')}
+          </p>
+
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            <Link
+              href="/book-studio"
+              className="rounded-full bg-bw-primary px-6 py-3 text-sm font-semibold text-white shadow-[0_0_28px_rgba(0,102,255,0.45)] transition hover:bg-bw-cyan hover:text-bw-midnight"
+            >
+              {nav('bookStudio')}
+            </Link>
+            <Link
+              href="/admission"
+              className="rounded-full border border-bw-cyan/50 bg-bw-navy/70 px-6 py-3 text-sm font-semibold text-white transition hover:bg-bw-cyan hover:text-bw-midnight"
+            >
+              {nav('joinAcademy')}
+            </Link>
+            <Link
+              href="/book-demo"
+              className="rounded-full border border-white/20 px-6 py-3 text-sm font-semibold text-white transition hover:border-bw-cyan hover:text-bw-cyan"
+            >
+              {nav('bookDemo')}
+            </Link>
+            <Link
+              href="/player"
+              className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-bw-cyan hover:text-white transition"
+            >
+              <Music className="h-4 w-4" />
+              {nav('listenWork')}
+            </Link>
+          </div>
+
+          <div className="mt-12 w-full flex justify-center">
+            <HeroWaveform />
+          </div>
+        </div>
+      </section>
+
+      {/* 2. THREE BUSINESS DIVISIONS */}
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <div className="mb-12 text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-bw-cyan">
+            Create · Record · Learn · Inspire
+          </p>
+          <h2 className="mt-2 font-display text-3xl font-extrabold text-white sm:text-4xl">
+            {sec('divisions')}
+          </h2>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-3">
+          {[
+            {
+              icon: Disc3,
+              title: 'Blue Waves Music Production',
+              desc: 'Original songs, composition, arrangement, scoring, mixing, mastering, devotional music, jingles, and album production.',
+              href: '/music-production',
+              cta: 'Explore 21 Services',
+            },
+            {
+              icon: Mic2,
+              title: 'Blue Waves Recording Studio',
+              desc: 'Multi-room vocal, instrument, multitrack, voice-over, dubbing, podcast, audiobook, and live band recording.',
+              href: '/recording-studio',
+              cta: 'Explore 11 Services',
+            },
+            {
+              icon: GraduationCap,
+              title: 'Blue Waves Music Academy',
+              desc: 'Structured vocal, Indian & Western instruments, music theory, sound engineering, DJing, and 6 DAW software courses.',
+              href: '/courses',
+              cta: 'Explore 25 Programs',
+            },
+          ].map(({ icon: Icon, title, desc, href, cta }) => (
+            <Link key={href} href={href} className="bw-card group flex flex-col rounded-2xl p-8 transition">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-bw-primary/15 text-bw-cyan">
+                <Icon className="h-6 w-6" />
+              </div>
+              <h3 className="mt-6 font-display text-xl font-bold text-white group-hover:text-bw-cyan transition">
+                {title}
+              </h3>
+              <p className="mt-3 flex-1 text-sm leading-relaxed text-bw-muted">{desc}</p>
+              <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-bw-cyan">
+                {cta} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. ABOUT BLUE WAVES */}
+      <section className="border-y border-white/10 bg-bw-navy/40 px-4 py-20 sm:px-6 lg:px-8">
+        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2 lg:items-center">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-bw-cyan">
+              Where Music Comes to Life.
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-extrabold text-white sm:text-4xl">
+              {sec('about')}
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-bw-muted sm:text-base">
+              Built as a single creative ecosystem for independent artists, students, families, and
+              commercial clients, Blue Waves unifies studio booking, production workflows, and
+              structured music education under one roof and one transparent platform.
+            </p>
+            <div className="mt-6">
+              <Link
+                href="/about"
+                className="inline-flex items-center gap-2 rounded-full border border-bw-cyan/40 px-5 py-2.5 text-sm font-semibold text-bw-cyan hover:bg-bw-cyan hover:text-bw-midnight transition"
+              >
+                {common('learnMore')} <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[
+              { icon: Sliders, title: 'Unified Platform', desc: 'Online admissions, student portal, LMS, bookings, and production tracking in one system.' },
+              { icon: Headphones, title: 'Privacy-First', desc: 'Private audio/video deliverables and DPDP-aligned guardian consents for minor students.' },
+              { icon: CheckCircle2, title: 'Verified Content', desc: 'Zero fabricated stats, reviews, or claims—everything published comes straight from the CMS.' },
+              { icon: Music, title: 'Bilingual Access', desc: 'Designed natively for English and Hindi speakers across India with INR billing.' },
+            ].map(({ icon: Icon, title, desc }) => (
+              <div key={title} className="bw-card rounded-2xl p-5">
+                <Icon className="h-5 w-5 text-bw-cyan" />
+                <h3 className="mt-3 font-display text-sm font-bold text-white">{title}</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-bw-muted">{desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. MUSIC PRODUCTION SERVICES */}
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-bw-cyan">Division 01</p>
+            <h2 className="mt-2 font-display text-3xl font-extrabold text-white">{sec('productionServices')}</h2>
+          </div>
+          <Link href="/music-production" className="text-sm font-semibold text-bw-cyan hover:underline">
+            {common('viewAll')} ({prodServices.length}) →
+          </Link>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {(featuredProd.length ? featuredProd : prodServices.slice(0, 6)).map((svc) => (
+            <Link key={svc.slug} href={`/music-production/${svc.slug}`} className="bw-card rounded-2xl p-6 transition">
+              <h3 className="font-display text-lg font-bold text-white">{svc.name_en}</h3>
+              <p className="mt-2 text-sm text-bw-muted">{svc.short_description_en}</p>
+              <p className="mt-4 text-xs font-semibold text-bw-cyan">
+                {svc.starting_price ? `From ${formatINR(svc.starting_price)}` : common('requestQuote')} →
+              </p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 5. RECORDING STUDIO SERVICES */}
+      <section className="border-y border-white/10 bg-bw-navy/30 px-4 py-20 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-bw-cyan">Division 02</p>
+              <h2 className="mt-2 font-display text-3xl font-extrabold text-white">{sec('recordingServices')}</h2>
+            </div>
+            <Link href="/recording-studio" className="text-sm font-semibold text-bw-cyan hover:underline">
+              {common('viewAll')} ({recServices.length}) →
+            </Link>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {(featuredRec.length ? featuredRec : recServices.slice(0, 6)).map((svc) => (
+              <div key={svc.slug} className="bw-card rounded-2xl p-6">
+                <h3 className="font-display text-lg font-bold text-white">{svc.name_en}</h3>
+                <p className="mt-2 text-sm text-bw-muted">{svc.short_description_en}</p>
+                <Link href="/book-studio" className="mt-4 inline-block text-xs font-semibold text-bw-cyan hover:underline">
+                  {nav('bookStudio')} →
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. POPULAR MUSIC COURSES */}
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-bw-cyan">Division 03</p>
+            <h2 className="mt-2 font-display text-3xl font-extrabold text-white">{sec('popularCourses')}</h2>
+          </div>
+          <Link href="/courses" className="text-sm font-semibold text-bw-cyan hover:underline">
+            {common('viewAll')} ({courses.length}) →
+          </Link>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {(featuredCourses.length ? featuredCourses : courses.slice(0, 6)).map((c) => (
+            <Link key={c.slug} href={`/courses/${c.slug}`} className="bw-card rounded-2xl p-6 transition">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-bw-cyan">
+                {c.category_label}
+              </span>
+              <h3 className="mt-2 font-display text-lg font-bold text-white">{c.name_en}</h3>
+              <p className="mt-2 text-sm text-bw-muted">{c.short_description_en}</p>
+              <p className="mt-4 text-xs font-semibold text-bw-cyan">{common('learnMore')} →</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 7. FEATURED MUSIC PORTFOLIO */}
+      <section className="border-y border-white/10 bg-bw-navy/40 px-4 py-20 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+            <h2 className="font-display text-3xl font-extrabold text-white">{sec('featuredPortfolio')}</h2>
+            <Link href="/portfolio" className="text-sm font-semibold text-bw-cyan hover:underline">
+              {common('viewAll')} →
+            </Link>
+          </div>
+          <PortfolioPlayerClient tracks={tracks.slice(0, 6)} />
+        </div>
+      </section>
+
+      {/* 8. ARTISTS, FACULTY, FACILITIES, PERFORMANCES, WORKSHOPS, TESTIMONIALS & PRICING */}
+      <section className="mx-auto max-w-7xl space-y-20 px-4 py-20 sm:px-6 lg:px-8">
+        {/* Artists & Faculty */}
+        <div className="grid gap-10 lg:grid-cols-2">
+          <div>
+            <div className="mb-6 flex items-center justify-between">
+              <h2 className="font-display text-2xl font-bold text-white">{sec('artists')}</h2>
+              <Link href="/artists" className="text-xs font-semibold text-bw-cyan hover:underline">{common('viewAll')} →</Link>
+            </div>
+            {artists.length > 0 ? (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {artists.slice(0, 4).map((a) => (
+                  <div key={a.id} className="bw-card rounded-xl p-5">
+                    <p className="font-semibold text-white">{a.name}</p>
+                    <p className="text-xs text-bw-cyan">{a.role_label}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <EmptyCmsState title="Artists Directory Ready" description={common('noContentYet')} actionLabel="View Artists Page" actionHref="/artists" />
+            )}
+          </div>
+
+          <div>
+            <div className="mb-6 flex items-center justify-between">
+              <h2 className="font-display text-2xl font-bold text-white">{sec('faculty')}</h2>
+              <Link href="/faculty" className="text-xs font-semibold text-bw-cyan hover:underline">{common('viewAll')} →</Link>
+            </div>
+            {faculty.length > 0 ? (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {faculty.slice(0, 4).map((f) => (
+                  <div key={f.id} className="bw-card rounded-xl p-5">
+                    <p className="font-semibold text-white">{f.full_name}</p>
+                    <p className="text-xs text-bw-cyan">{f.specialization}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <EmptyCmsState title="Faculty Profiles Ready" description={common('noContentYet')} actionLabel="View Faculty Page" actionHref="/faculty" />
+            )}
+          </div>
+        </div>
+
+        {/* Live Uploaded Studio Gallery */}
+        {galleryPhotos.length > 0 && (
+          <div>
+            <div className="mb-6 flex items-center justify-between">
+              <h2 className="font-display text-2xl font-bold text-white">Studio Gallery</h2>
+              <Link href="/gallery" className="text-xs font-semibold text-bw-cyan hover:underline">{common('viewAll')} ({galleryPhotos.length}) →</Link>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {galleryPhotos.slice(0, 6).map((photo) => (
+                <Link key={photo.id} href="/gallery" className="bw-card group overflow-hidden rounded-2xl transition">
+                  <div className="aspect-[16/10] overflow-hidden bg-bw-navy">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={photo.url} alt={photo.title} loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                  </div>
+                  <div className="p-4">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-bw-cyan">{photo.category}</p>
+                    <p className="mt-1 font-display text-sm font-bold text-white">{photo.title}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Studio Facilities */}
+        <div>
+          <div className="mb-6 flex items-center justify-between">
+            <h2 className="font-display text-2xl font-bold text-white">{sec('facilities')}</h2>
+            <Link href="/facilities" className="text-xs font-semibold text-bw-cyan hover:underline">{common('viewAll')} →</Link>
+          </div>
+          {rooms.length > 0 ? (
+            <div className="grid gap-5 md:grid-cols-3">
+              {rooms.slice(0, 3).map((room) => (
+                <div key={room.id} className="bw-card rounded-2xl p-6">
+                  <h3 className="font-display text-lg font-bold text-white">{room.name_en}</h3>
+                  <p className="mt-2 text-sm text-bw-muted">{room.description_en}</p>
+                  {room.hourly_rate && (
+                    <p className="mt-4 text-xs font-semibold text-bw-cyan tabular-nums">
+                      {formatINR(room.hourly_rate)} / hr
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <EmptyCmsState title="Studio Rooms Configured via CMS" description="Verified room specs, acoustic details, equipment lists, and hourly/half-day/full-day rates appear here once published." actionLabel="View Facilities" actionHref="/facilities" />
+          )}
+        </div>
+
+        {/* Events & Pricing */}
+        <div className="grid gap-10 lg:grid-cols-2">
+          <div>
+            <div className="mb-6 flex items-center justify-between">
+              <h2 className="font-display text-2xl font-bold text-white">{sec('workshops')}</h2>
+              <Link href="/events" className="text-xs font-semibold text-bw-cyan hover:underline">{common('viewAll')} →</Link>
+            </div>
+            {events.length > 0 ? (
+              <div className="space-y-3">
+                {events.slice(0, 3).map((ev) => (
+                  <div key={ev.id} className="bw-card flex items-start gap-4 rounded-xl p-5">
+                    <CalendarDays className="mt-0.5 h-5 w-5 text-bw-cyan" />
+                    <div>
+                      <p className="font-semibold text-white">{ev.title_en}</p>
+                      <p className="text-xs text-bw-muted">{formatDateIN(ev.start_at)} · {ev.venue || 'TBA'}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <EmptyCmsState title="No Upcoming Workshops Scheduled" description={common('noContentYet')} />
+            )}
+          </div>
+
+          <div>
+            <div className="mb-6 flex items-center justify-between">
+              <h2 className="font-display text-2xl font-bold text-white">{sec('pricing')}</h2>
+              <Link href="/pricing" className="text-xs font-semibold text-bw-cyan hover:underline">{common('viewAll')} →</Link>
+            </div>
+            {packages.length > 0 ? (
+              <div className="space-y-3">
+                {packages.slice(0, 3).map((pkg) => (
+                  <div key={pkg.id} className="bw-card flex items-center justify-between rounded-xl p-5">
+                    <div>
+                      <p className="font-semibold text-white">{pkg.name_en}</p>
+                      <p className="text-xs text-bw-muted">{pkg.description_en}</p>
+                    </div>
+                    <p className="text-sm font-bold text-bw-cyan tabular-nums">
+                      {pkg.is_custom_quote ? 'Custom' : formatINR(pkg.price)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <EmptyCmsState title="Transparent Packages Managed in CMS" description="Studio, production, and academy fee packages will be displayed here once confirmed and published by the studio owner." actionLabel="View Pricing Page" actionHref="/pricing" />
+            )}
+          </div>
+        </div>
+
+        {/* Verified Testimonials (only shows real verified reviews) */}
+        {testimonials.length > 0 && (
+          <div>
+            <h2 className="mb-6 text-center font-display text-3xl font-extrabold text-white">{sec('testimonials')}</h2>
+            <div className="grid gap-5 md:grid-cols-3">
+              {testimonials.slice(0, 3).map((t) => (
+                <blockquote key={t.id} className="bw-card rounded-2xl p-6">
+                  <p className="text-sm leading-relaxed text-white/90">&ldquo;{t.quote_en}&rdquo;</p>
+                  <footer className="mt-4 text-xs text-bw-cyan">
+                    {t.author_name} {t.author_role ? `· ${t.author_role}` : ''}
+                  </footer>
+                </blockquote>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* 9. CONTACT & ENQUIRY FORM */}
+      <section className="bw-glow border-t border-white/10 px-4 py-20 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-3xl">
+          <div className="mb-8 text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-bw-cyan">
+              Connect With Us
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-extrabold text-white">
+              {sec('contactForm')}
+            </h2>
+          </div>
+          <div className="bw-card rounded-3xl p-6 sm:p-10">
+            <EnquiryForm defaultType="general" source="homepage" />
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

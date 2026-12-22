@@ -1,0 +1,72 @@
+{
+  "brand": {
+    "name": "BLUE WAVES MUSIC STUDIO",
+    "short": "Blue Waves",
+    "tagline": "Where Music Comes to Life.",
+    "secondaryTagline": "Create. Record. Learn. Inspire."
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "production": "Music Production",
+    "studio": "Recording Studio",
+    "academy": "Music Academy",
+    "courses": "Courses",
+    "portfolio": "Portfolio",
+    "contact": "Contact",
+    "login": "Login",
+    "bookStudio": "Book Studio",
+    "joinAcademy": "Join Music Classes",
+    "bookDemo": "Book Free Demo Class",
+    "listenWork": "Listen to Our Work"
+  },
+  "hero": {
+    "eyebrow": "Production · Recording · Academy",
+    "title": "YOUR MUSIC. YOUR DREAM. YOUR WAVES.",
+    "subtitle": "Professional Music Production, Recording and Music Education.",
+    "description": "Blue Waves Music Studio is a creative destination for artists, musicians and music enthusiasts. From your first musical note to your final masterpiece, we help bring your musical vision to life through professional recording, music production and quality music education."
+  },
+  "sections": {
+    "divisions": "Three Creative Divisions",
+    "about": "About Blue Waves",
+    "productionServices": "Music Production Services",
+    "recordingServices": "Recording Studio Services",
+    "popularCourses": "Music Academy Courses",
+    "artists": "Our Artists",
+    "faculty": "Our Faculty",
+    "facilities": "Studio Facilities",
+    "featuredPortfolio": "Featured Music Portfolio",
+    "studentPerformances": "Student Performances",
+    "workshops": "Workshops & Events",
+    "testimonials": "Testimonials",
+    "pricing": "Pricing & Packages",
+    "contactForm": "Start Your Musical Journey"
+  },
+  "common": {
+    "viewAll": "View All",
+    "learnMore": "Learn More",
+    "enquireNow": "Enquire Now",
+    "requestQuote": "Request Quotation",
+    "noContentYet": "Content will appear here once published by the studio administrator through the CMS.",
+    "demoBadge": "Preview Structure",
+    "language": "Language",
+    "allRights": "All rights reserved.",
+    "online": "Online",
+    "offline": "Offline",
+    "hybrid": "Hybrid",
+    "submit": "Submit Enquiry",
+    "submitting": "Submitting...",
+    "close": "Close"
+  },
+  "form": {
+    "fullName": "Full Name",
+    "phone": "Mobile Number",
+    "email": "Email Address (optional)",
+    "interestedIn": "Interested Course or Service",
+    "preferredTiming": "Preferred Timing (optional)",
+    "message": "Message / Project Details",
+    "consent": "I consent to Blue Waves Music Studio contacting me regarding this enquiry in accordance with the Privacy Policy.",
+    "success": "Thank you! Your enquiry has been received. Our team will reach out shortly.",
+    "error": "We could not submit your enquiry right now. Please try again."
+  }
+}
