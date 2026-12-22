@@ -5,6 +5,15 @@
  */
 export const DEFAULT_ADMIN_EMAIL = 'bluewave261990@gmail.com';
 
+export const ALLOWED_ADMIN_STAFF_ROLES = new Set([
+  'super_admin',
+  'academy_admin',
+  'receptionist',
+  'accountant',
+  'studio_manager',
+  'sound_engineer',
+]);
+
 export function getAllowedAdminEmails(): string[] {
   const raw = process.env.ADMIN_ALLOWED_EMAILS || process.env.NEXT_PUBLIC_PRIMARY_ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL;
   const list = raw

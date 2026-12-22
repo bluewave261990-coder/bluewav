@@ -11,7 +11,7 @@ import { DEFAULT_ADMIN_EMAIL } from '@/lib/auth/admin-config';
 const ERROR_MESSAGES: Record<string, string> = {
   unauthorized_email: `Access denied. Admin Panel login is restricted to ${DEFAULT_ADMIN_EMAIL} (or authorized staff accounts).`,
   oauth_not_configured:
-    'Google Sign-In needs Supabase URL & keys in .env.local plus Google Provider enabled in your Supabase Auth Dashboard.',
+    'Google Sign-In needs Supabase URL & keys configured plus Google Provider enabled in your Supabase Auth Dashboard.',
   oauth_failed: 'Google sign-in could not be completed. Please try again.',
   missing_code: 'Missing authorization code from Google sign-in.',
 };
@@ -75,7 +75,7 @@ export default function LoginPage() {
       router.refresh();
     } catch {
       setError(
-        'Authentication backend is not connected yet. Configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local.'
+        'Authentication backend is not connected yet. Configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in your environment settings.'
       );
     } finally {
       setLoading(false);

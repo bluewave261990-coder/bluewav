@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "blue-waves-music-studio",
+  "name": "bluewav",
   "compatibility_date": "2026-12-21",
   "compatibility_flags": ["nodejs_compat"],
   "main": ".open-next/worker.js",

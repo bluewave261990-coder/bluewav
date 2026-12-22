@@ -8,6 +8,7 @@ import {
   type GalleryCategory,
 } from '@/lib/media/local-gallery';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { ALLOWED_ADMIN_STAFF_ROLES, isAllowedAdminEmail } from '@/lib/auth/admin-config';
 
 export async function GET() {
   const photos = await listGalleryPhotos();
@@ -26,6 +27,22 @@ export async function POST(request: Request) {
         { code: 'UNAUTHORIZED', message: 'Please sign in to upload photos.' },
         { status: 401 }
       );
+    }
+    if (!isAllowedAdminEmail(user.email)) {
+      const { data: roleRows } = await supabase
+        .from('user_roles')
+        .select('roles(slug)')
+        .eq('user_id', user.id);
+      const hasStaffRole = (roleRows ?? []).some((row) => {
+        const role = Array.isArray(row.roles) ? row.roles[0] : row.roles;
+        return role?.slug && ALLOWED_ADMIN_STAFF_ROLES.has(role.slug);
+      });
+      if (!hasStaffRole) {
+        return NextResponse.json(
+          { code: 'FORBIDDEN', message: 'Admin access required to upload photos.' },
+          { status: 403 }
+        );
+      }
     }
   }
 

@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { isAllowedAdminEmail, sanitizeRedirectPath } from '@/lib/auth/admin-config';
+import {
+  ALLOWED_ADMIN_STAFF_ROLES,
+  isAllowedAdminEmail,
+  sanitizeRedirectPath,
+} from '@/lib/auth/admin-config';
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
@@ -30,17 +34,9 @@ export async function GET(request: Request) {
       .select('roles(slug)')
       .eq('user_id', data.user.id);
 
-    const allowedRoleSlugs = new Set([
-      'super_admin',
-      'academy_admin',
-      'receptionist',
-      'accountant',
-      'studio_manager',
-      'sound_engineer',
-    ]);
     const hasStaffRole = (roleRows ?? []).some((row) => {
       const role = Array.isArray(row.roles) ? row.roles[0] : row.roles;
-      return role?.slug && allowedRoleSlugs.has(role.slug);
+      return role?.slug && ALLOWED_ADMIN_STAFF_ROLES.has(role.slug);
     });
 
     if (!hasStaffRole) {
