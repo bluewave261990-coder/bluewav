@@ -24,7 +24,7 @@ export function StickyAudioPlayer() {
   return (
     <aside
       aria-label="Audio Player"
-      className="fixed bottom-0 left-0 right-0 z-50 border-t border-bw-cyan/25 bg-bw-navy/95 backdrop-blur-xl px-4 py-3 text-white shadow-2xl"
+      className="fixed bottom-[calc(env(safe-area-inset-bottom)+5.2rem)] left-3 right-3 z-50 rounded-2xl border border-bw-cyan/30 bg-bw-navy/95 px-4 py-3 text-white shadow-[0_12px_40px_rgba(0,0,0,0.65)] backdrop-blur-2xl lg:bottom-0 lg:left-0 lg:right-0 lg:rounded-none lg:border-x-0 lg:border-b-0 lg:border-t"
     >
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">

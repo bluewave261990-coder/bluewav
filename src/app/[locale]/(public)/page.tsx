@@ -87,7 +87,7 @@ export default async function HomePage() {
       />
 
       {/* 1. CINEMATIC HERO */}
-      <section className="bw-glow relative overflow-hidden border-b border-white/10 px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+      <section className="bw-glow relative overflow-hidden border-b border-white/10 px-4 py-14 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
         {heroBgPhoto && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -104,69 +104,69 @@ export default async function HomePage() {
           </>
         )}
         <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-bw-cyan/30 bg-bw-navy/80 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-bw-cyan">
+          <span className="inline-flex items-center gap-2 rounded-full border border-bw-cyan/30 bg-bw-navy/80 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-bw-cyan sm:px-4 sm:text-xs">
             <Sparkles className="h-3.5 w-3.5" />
             {hero('eyebrow')}
           </span>
 
-          <h1 className="mt-7 font-poster text-5xl leading-[0.95] tracking-wide text-white sm:text-7xl lg:text-8xl">
+          <h1 className="mt-5 font-poster text-[3.1rem] leading-[0.94] tracking-wide text-white sm:mt-7 sm:text-7xl lg:text-8xl">
             {hero('title')}
           </h1>
 
-          <p className="mt-5 font-display text-lg font-semibold text-bw-cyan sm:text-2xl">
+          <p className="mt-4 font-display text-base font-semibold text-bw-cyan sm:mt-5 sm:text-2xl">
             {hero('subtitle')}
           </p>
 
-          <p className="mt-5 max-w-3xl text-sm leading-relaxed text-bw-muted sm:text-base">
+          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-bw-muted sm:mt-5 sm:text-base">
             {hero('description')}
           </p>
 
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+          <div className="mt-7 grid w-full max-w-md grid-cols-2 gap-2.5 sm:mt-9 sm:flex sm:w-auto sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center sm:gap-4">
             <Link
               href="/book-studio"
-              className="rounded-full bg-bw-primary px-6 py-3 text-sm font-semibold text-white shadow-[0_0_28px_rgba(0,102,255,0.45)] transition hover:bg-bw-cyan hover:text-bw-midnight"
+              className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-bw-primary to-[#0099ff] px-4 py-3 text-xs font-bold text-white shadow-[0_0_28px_rgba(0,102,255,0.45)] transition hover:bg-bw-cyan hover:text-bw-midnight active:scale-[0.97] sm:px-6 sm:text-sm"
             >
               {nav('bookStudio')}
             </Link>
             <Link
               href="/admission"
-              className="rounded-full border border-bw-cyan/50 bg-bw-navy/70 px-6 py-3 text-sm font-semibold text-white transition hover:bg-bw-cyan hover:text-bw-midnight"
+              className="inline-flex items-center justify-center rounded-full border border-bw-cyan/50 bg-bw-navy/80 px-4 py-3 text-xs font-bold text-white transition hover:bg-bw-cyan hover:text-bw-midnight active:scale-[0.97] sm:px-6 sm:text-sm"
             >
               {nav('joinAcademy')}
             </Link>
             <Link
               href="/book-demo"
-              className="rounded-full border border-white/20 px-6 py-3 text-sm font-semibold text-white transition hover:border-bw-cyan hover:text-bw-cyan"
+              className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/[0.03] px-4 py-2.5 text-xs font-semibold text-white transition hover:border-bw-cyan hover:text-bw-cyan active:scale-[0.97] sm:px-6 sm:py-3 sm:text-sm"
             >
               {nav('bookDemo')}
             </Link>
             <Link
               href="/player"
-              className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-bw-cyan hover:text-white transition"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-bw-cyan/25 bg-bw-cyan/10 px-4 py-2.5 text-xs font-semibold text-bw-cyan transition hover:bg-bw-cyan/20 hover:text-white active:scale-[0.97] sm:border-transparent sm:bg-transparent sm:px-5 sm:py-3 sm:text-sm"
             >
-              <Music className="h-4 w-4" />
+              <Music className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               {nav('listenWork')}
             </Link>
           </div>
 
-          <div className="mt-12 w-full flex justify-center">
+          <div className="mt-9 flex w-full justify-center sm:mt-12">
             <HeroWaveform />
           </div>
         </div>
       </section>
 
       {/* 2. THREE BUSINESS DIVISIONS */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="mb-12 text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-bw-cyan">
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <div className="mb-8 text-center sm:mb-12">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-bw-cyan sm:text-xs">
             Create · Record · Learn · Inspire
           </p>
-          <h2 className="mt-2 font-display text-3xl font-extrabold text-white sm:text-4xl">
+          <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-4xl">
             {sec('divisions')}
           </h2>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
           {[
             {
               icon: Disc3,
@@ -190,15 +190,21 @@ export default async function HomePage() {
               cta: 'Explore 25 Programs',
             },
           ].map(({ icon: Icon, title, desc, href, cta }) => (
-            <Link key={href} href={href} className="bw-card group flex flex-col rounded-2xl p-8 transition">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-bw-primary/15 text-bw-cyan">
-                <Icon className="h-6 w-6" />
+            <Link
+              key={href}
+              href={href}
+              className="bw-card group flex flex-col rounded-2xl p-5 transition active:scale-[0.98] sm:rounded-3xl sm:p-8"
+            >
+              <div className="flex items-center gap-3.5 sm:block">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-bw-primary/30 to-bw-cyan/15 text-bw-cyan shadow-[0_0_16px_rgba(0,180,255,0.2)] sm:h-12 sm:w-12">
+                  <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
+                </div>
+                <h3 className="font-display text-lg font-bold text-white transition group-hover:text-bw-cyan sm:mt-6 sm:text-xl">
+                  {title}
+                </h3>
               </div>
-              <h3 className="mt-6 font-display text-xl font-bold text-white group-hover:text-bw-cyan transition">
-                {title}
-              </h3>
-              <p className="mt-3 flex-1 text-sm leading-relaxed text-bw-muted">{desc}</p>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-bw-cyan">
+              <p className="mt-3 flex-1 text-xs leading-relaxed text-bw-muted sm:text-sm">{desc}</p>
+              <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-bw-cyan sm:mt-6 sm:text-sm">
                 {cta} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
               </span>
             </Link>
