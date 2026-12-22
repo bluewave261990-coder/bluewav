@@ -12,15 +12,19 @@ import {
   Images,
   Info,
   LogIn,
+  LogOut,
   Menu,
   Mic2,
   Music,
   Phone,
+  ShieldCheck,
   Sparkles,
   Users,
   X,
 } from 'lucide-react';
 import { BlueWavesLogo } from '@/components/brand/BlueWavesLogo';
+import { createSupabaseBrowserClient } from '@/lib/supabase/client';
+import { DEFAULT_ADMIN_EMAIL } from '@/lib/auth/admin-config';
 
 const NAV_LINKS = [
   { href: '/music-production', key: 'production' },
@@ -55,6 +59,53 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [isAdminUser, setIsAdminUser] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    try {
+      const supabase = createSupabaseBrowserClient();
+      supabase.auth.getUser().then(({ data }) => {
+        if (!active || !data?.user) return;
+        const em = data.user.email?.toLowerCase() ?? null;
+        setUserEmail(em);
+        if (em === DEFAULT_ADMIN_EMAIL) {
+          setIsAdminUser(true);
+        } else if (em) {
+          supabase
+            .from('authorized_email_roles')
+            .select('role_slug')
+            .ilike('email', em)
+            .maybeSingle()
+            .then(({ data: row }) => {
+              if (!active || !row?.role_slug) return;
+              const adminSlugs = ['super_admin', 'academy_admin', 'receptionist', 'accountant', 'studio_manager', 'sound_engineer'];
+              if (adminSlugs.includes(row.role_slug)) setIsAdminUser(true);
+            });
+        }
+      });
+    } catch {
+      // Supabase not configured in preview mode
+    }
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSignOut = async () => {
+    try {
+      const supabase = createSupabaseBrowserClient();
+      await supabase.auth.signOut();
+      setUserEmail(null);
+      setIsAdminUser(false);
+      setOpen(false);
+      router.push('/');
+      router.refresh();
+    } catch {
+      // ignore
+    }
+  };
 
   const toggleLocale = () => {
     const next = locale === 'en' ? 'hi' : 'en';
@@ -103,12 +154,41 @@ export function Navbar() {
               <Globe className="h-3.5 w-3.5" />
               {locale === 'en' ? 'हिंदी' : 'EN'}
             </button>
-            <Link
-              href="/login"
-              className="text-sm font-medium text-white/90 hover:text-bw-cyan transition"
-            >
-              {t('login')}
-            </Link>
+            {userEmail ? (
+              <div className="flex items-center gap-2">
+                {isAdminUser && (
+                  <Link
+                    href="/admin"
+                    className="inline-flex items-center gap-1 rounded-full border border-bw-cyan/40 bg-bw-primary/15 px-3 py-1.5 text-xs font-semibold text-bw-cyan hover:bg-bw-cyan hover:text-bw-midnight transition"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    Admin
+                  </Link>
+                )}
+                <span
+                  title={userEmail}
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-bw-primary to-bw-cyan text-xs font-bold uppercase text-white"
+                >
+                  {userEmail[0]}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  aria-label="Sign out"
+                  title="Sign out"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 text-bw-muted hover:border-red-400/50 hover:text-red-300 transition"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="text-sm font-medium text-white/90 hover:text-bw-cyan transition"
+              >
+                {t('login')}
+              </Link>
+            )}
             <Link
               href="/book-studio"
               className="rounded-full bg-bw-primary px-4 py-2 text-xs font-semibold text-white shadow-[0_0_20px_rgba(0,102,255,0.4)] transition hover:bg-bw-cyan hover:text-bw-midnight"
@@ -211,14 +291,37 @@ export function Navbar() {
                 <Globe className="h-3.5 w-3.5 text-bw-cyan" />
                 {locale === 'en' ? 'हिंदी' : 'English'}
               </button>
-              <Link
-                href="/login"
-                onClick={() => setOpen(false)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-bw-cyan/35 bg-bw-navy px-3 py-2.5 text-xs font-semibold text-white active:scale-95"
-              >
-                <LogIn className="h-3.5 w-3.5 text-bw-cyan" />
-                {t('login')}
-              </Link>
+              {userEmail ? (
+                <div className="flex items-center gap-2">
+                  {isAdminUser && (
+                    <Link
+                      href="/admin"
+                      onClick={() => setOpen(false)}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-bw-cyan/40 bg-bw-primary/20 px-3 py-2.5 text-xs font-semibold text-bw-cyan"
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      Admin
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/[0.04] px-3 py-2.5 text-xs font-semibold text-white"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    Sign Out
+                  </button>
+                </div>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={() => setOpen(false)}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-bw-cyan/35 bg-bw-navy px-3 py-2.5 text-xs font-semibold text-white active:scale-95"
+                >
+                  <LogIn className="h-3.5 w-3.5 text-bw-cyan" />
+                  {t('login')}
+                </Link>
+              )}
             </div>
           </div>
         </div>

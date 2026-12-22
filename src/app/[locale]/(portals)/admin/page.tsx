@@ -4,6 +4,7 @@ import { isSupabaseConfigured } from '@/lib/utils';
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 
 const QUICK_ACTIONS = [
+  { label: 'Manage Users & Sub-Admins', href: '/admin/users' },
   { label: 'Upload Photos & Banner', href: '/admin/media/gallery' },
   { label: 'YouTube Videos', href: '/admin/media/videos' },
   { label: 'New Admission', href: '/admission' },

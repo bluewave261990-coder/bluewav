@@ -20,7 +20,7 @@ export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryError = searchParams.get('error');
-  const nextPath = searchParams.get('next') || '/admin';
+  const nextPath = searchParams.get('next') || '/';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -40,7 +40,6 @@ export default function LoginPage() {
           redirectTo: callbackUrl,
           queryParams: {
             prompt: 'select_account',
-            login_hint: DEFAULT_ADMIN_EMAIL,
           },
         },
       });
@@ -87,9 +86,9 @@ export default function LoginPage() {
       <BlueWavesLogo className="mb-8" />
 
       <div className="bw-card w-full max-w-md rounded-3xl p-8">
-        <h1 className="font-display text-2xl font-bold text-white">Admin &amp; Portal Sign In</h1>
+        <h1 className="font-display text-2xl font-bold text-white">Sign In with Gmail</h1>
         <p className="mt-1.5 text-sm text-bw-muted">
-          Sign in with your authorized Gmail account or email credentials.
+          Sign in with any Gmail account. Admins &amp; staff open the Admin Panel automatically; students and visitors open their portal or website.
         </p>
 
         {/* Primary Google / Gmail Login Button */}
@@ -122,7 +121,7 @@ export default function LoginPage() {
 
         <div className="mt-3 flex items-center gap-2 rounded-xl border border-bw-cyan/20 bg-bw-primary/10 px-3 py-2 text-[11px] text-bw-cyan">
           <ShieldCheck className="h-4 w-4 shrink-0" />
-          <span>Authorized Primary Admin: <strong>{DEFAULT_ADMIN_EMAIL}</strong></span>
+          <span>Admins &amp; authorized staff are redirected straight to the Admin Panel.</span>
         </div>
 
         <div className="my-5 flex items-center gap-3 text-[11px] uppercase tracking-wider text-bw-muted/70">
